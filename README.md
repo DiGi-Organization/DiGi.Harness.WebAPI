@@ -6,7 +6,7 @@ The ASP.NET layer of [DiGi.Harness](https://github.com/DiGi-Organization/DiGi.Ha
 - **Thinking visibility** is filtered on the server: `Full`, `Summary` or `None`.
 - **`IHarnessHost`** is what each host implements: who the user is, which tools that user gets, and the system prompt. Nothing project-specific lives here.
 - **`ChatSessionStore`** keeps sessions in memory, owned by a user and expiring after an idle time.
-- **`wwwroot/js/harness-chat-core.js`** is a framework-free chat widget: live status, elapsed time, the tool-call history, a thinking-visibility selector, a Stop button, and an Export button (right of New chat) that asks *Messages only* (default) or *Full*. Hosts copy it in with a build target.
+- **`wwwroot/js/harness-chat-core.js`** is a framework-free chat widget: live status, elapsed time, the tool-call history, a thinking-visibility selector, a Stop button, and an Export button (right of New chat) that asks *Messages only* (default) or *Full*. In an answer, `[label](address)` and bare addresses become links that open in a new tab; only absolute `http(s)` addresses do. Hosts copy it in with a build target.
 
 ## 💻 Coding Guidelines for Developers & AI Agents
 
