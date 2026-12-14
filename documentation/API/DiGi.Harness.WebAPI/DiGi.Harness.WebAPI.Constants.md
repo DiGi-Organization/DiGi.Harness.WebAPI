@@ -120,6 +120,19 @@ public const int MaxThinkingSummaryCharacters = 200;
 #### Field Value
 [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
+<a name='DiGi.Harness.WebAPI.Constants.Default.MaxToolResultRequestBytes'></a>
+
+## Default\.MaxToolResultRequestBytes Field
+
+The maximum size of a page's answer to a client tool call \(`toolresults`\), in bytes: a few times the default result cap of 20 000 characters; a larger body answers 413\.
+
+```csharp
+public const int MaxToolResultRequestBytes = 262144;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
 <a name='DiGi.Harness.WebAPI.Constants.Default.SessionIdleTimeoutMinutes'></a>
 
 ## Default\.SessionIdleTimeoutMinutes Field

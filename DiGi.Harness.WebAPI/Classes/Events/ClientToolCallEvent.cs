@@ -7,15 +7,15 @@ namespace DiGi.Harness.WebAPI.Classes
 {
     /// <summary>
     /// The model called a client tool: the page runs it and posts the result to <c>sessions/{id}/toolresults</c> with the same <see cref="ToolUseId"/>.
-    /// <para>Emitted by <see cref="ClientTool"/> after the <see cref="ToolCallStartedEvent"/> of the same call and before its <see cref="ToolCallCompletedEvent"/>. The serialized type name (<c>_type</c>) is a wire contract of <c>harness-chat-core.js</c>.</para>
+    /// <para>Emitted by <see cref="ClientTool"/> once the call is registered on the session (so an immediate answer is never 404) and, within a step, only after the previous client call has ended: between the <see cref="ToolCallStartedEvent"/> and the <see cref="ToolCallCompletedEvent"/> of the same call. The serialized type name (<c>_type</c>) is a wire contract of <c>harness-chat-core.js</c>.</para>
     /// </summary>
     public class ClientToolCallEvent : HarnessEvent, IHarnessWebAPISerializableObject
     {
         [JsonInclude, JsonPropertyName(nameof(ToolUseId))]
         private readonly string? toolUseId;
 
-        [JsonInclude, JsonPropertyName(nameof(ToolName))]
-        private readonly string? toolName;
+        [JsonInclude, JsonPropertyName(nameof(Name))]
+        private readonly string? name;
 
         [JsonInclude, JsonPropertyName(nameof(InputJson))]
         private readonly string? inputJson;
@@ -24,14 +24,14 @@ namespace DiGi.Harness.WebAPI.Classes
         /// Initializes a new instance of the <see cref="ClientToolCallEvent"/> class.
         /// </summary>
         /// <param name="toolUseId">The call identifier, echoed by the page's answer.</param>
-        /// <param name="toolName">The name of the client tool.</param>
+        /// <param name="name">The name of the client tool.</param>
         /// <param name="inputJson">The input as JSON text.</param>
         /// <param name="elapsedMilliseconds">The time elapsed since the turn started, in milliseconds.</param>
-        public ClientToolCallEvent(string? toolUseId, string? toolName, string? inputJson, double elapsedMilliseconds)
+        public ClientToolCallEvent(string? toolUseId, string? name, string? inputJson, double elapsedMilliseconds)
             : base(elapsedMilliseconds)
         {
             this.toolUseId = toolUseId;
-            this.toolName = toolName;
+            this.name = name;
             this.inputJson = inputJson;
         }
 
@@ -45,7 +45,7 @@ namespace DiGi.Harness.WebAPI.Classes
             if (clientToolCallEvent is not null)
             {
                 toolUseId = clientToolCallEvent.toolUseId;
-                toolName = clientToolCallEvent.toolName;
+                name = clientToolCallEvent.name;
                 inputJson = clientToolCallEvent.inputJson;
             }
         }
@@ -69,7 +69,7 @@ namespace DiGi.Harness.WebAPI.Classes
         /// Gets the name of the client tool.
         /// </summary>
         [JsonIgnore]
-        public string? ToolName => toolName;
+        public string? Name => name;
 
         /// <summary>
         /// Gets the input as JSON text.

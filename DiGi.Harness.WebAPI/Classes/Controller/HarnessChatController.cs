@@ -23,7 +23,7 @@ namespace DiGi.Harness.WebAPI.Classes
     /// <summary>
     /// The chat endpoints of the harness (<c>harness/harnesschat</c>): configuration, sessions, and one streamed turn per message.
     /// <para>Every endpoint needs a signed-in user (resolved by the host's <see cref="IHarnessHost"/>) allowed by the configuration, and answers 401 otherwise; <c>configuration</c> instead answers <c>Enabled: false</c> so a client can hide its chat button. A disabled harness or an unusable provider answers 503. Once a message stream has started its status cannot change, so later failures arrive as <see cref="ErrorEvent"/>s followed by <see cref="TurnCompletedEvent"/>.</para>
-    /// <para><b>Client tools.</b> A page may declare tools that run in the browser with each message (<c>ClientTools</c>). When the host implements <see cref="IHarnessClientToolHost"/>, the accepted ones are offered to the model as <see cref="ClientTool"/>s: a call streams <see cref="ClientToolCallEvent"/> and waits for the page's answer to <c>sessions/{id}/toolresults</c>.</para>
+    /// <para><b>Client tools.</b> A page may declare, by name, tools that run in the browser with each message (<c>ClientTools</c>). When the host implements <see cref="IHarnessClientToolHost"/>, it supplies its own definitions of the names it allows, and they are offered to the model as <see cref="ClientTool"/>s: a call streams <see cref="ClientToolCallEvent"/> and waits for the page's answer to <c>sessions/{id}/toolresults</c>, which never takes the session's turn lock.</para>
     /// </summary>
     [ApiController]
     [Route("harness/[controller]")]
@@ -285,7 +285,7 @@ namespace DiGi.Harness.WebAPI.Classes
         /// <para>Thinking is filtered on the server by <c>ThinkingVisibility</c> (<see cref="Query.VisibleHarnessEvent(HarnessEvent?, ThinkingVisibility)"/>), so <c>None</c> sends no thinking at all. Closing the connection cancels the turn. A comment line every few seconds keeps the stream open through proxies while a tool runs.</para>
         /// </summary>
         /// <param name="id">The session id.</param>
-        /// <param name="jsonObject">The request body: <c>{"Text": "...", "ThinkingVisibility": "Full" | "Summary" | "None", "ClientTools": [{"name", "description", "input_schema"}]}</c>; <c>ClientTools</c> is optional and read by <see cref="Query.ClientToolDefinitions(System.Text.Json.Nodes.JsonNode?)"/>.</param>
+        /// <param name="jsonObject">The request body: <c>{"Text": "...", "ThinkingVisibility": "Full" | "Summary" | "None", "ClientTools": ["name" | {"name", ...}]}</c>; <c>ClientTools</c> is optional and only its names are read (<see cref="Query.ClientToolNames(System.Text.Json.Nodes.JsonNode?)"/>).</param>
         /// <param name="cancellationToken">The token that cancels the turn; ASP.NET signals it when the client disconnects.</param>
         /// <returns>The event stream; before it starts: 400 for empty or too long text or an invalid <c>ClientTools</c> declaration, 401, 404 for an unknown session, 409 when a turn of the session is already running, 503 when the harness is disabled or the session's provider is no longer usable.</returns>
         [HttpPost("sessions/{id}/messages", Name = $"{nameof(HarnessChatController)}_{nameof(MessageAsync)}")]
@@ -321,10 +321,10 @@ namespace DiGi.Harness.WebAPI.Classes
                 return BadRequest();
             }
 
-            List<ToolDefinition>? toolDefinitions_Client = (jsonObject?["ClientTools"]).ClientToolDefinitions();
-            if (toolDefinitions_Client is null)
+            List<string>? names_Client = (jsonObject?["ClientTools"]).ClientToolNames();
+            if (names_Client is null)
             {
-                return BadRequest($"ClientTools must be an array of at most {Constants.Default.MaxClientTools} {{name, description, input_schema}} objects with unique names (letters, digits, _ and -) and an object input schema.");
+                return BadRequest($"ClientTools must be an array of at most {Constants.Default.MaxClientTools} tool names or {{name}} objects with unique names (letters, digits, _ and -).");
             }
 
             ThinkingVisibility thinkingVisibility = ThinkingVisibility.Summary;
@@ -351,17 +351,26 @@ namespace DiGi.Harness.WebAPI.Classes
 
                 IReadOnlyList<ITool> tools_Server = await harnessHost.ToolsAsync(HttpContext, harnessUser, cancellationToken);
 
-                // A host without IHarnessClientToolHost gets no client tools; an accepted name that a server tool already has is dropped.
+                // A host without IHarnessClientToolHost gets no client tools. The definitions are the host's own; one the page did not declare, or whose name a server tool already has, is dropped.
                 List<ToolDefinition> toolDefinitions_Accepted = [];
-                if (toolDefinitions_Client.Count != 0 && harnessHost is IHarnessClientToolHost harnessClientToolHost)
+                if (names_Client.Count != 0 && harnessHost is IHarnessClientToolHost harnessClientToolHost)
                 {
+                    HashSet<string> names_Declared = [.. names_Client];
                     HashSet<string> names = [.. tools_Server.Select(x => x?.ToolDefinition?.Name).OfType<string>()];
-                    foreach (ToolDefinition? toolDefinition in await harnessClientToolHost.ClientToolsAsync(HttpContext, harnessUser, toolDefinitions_Client, cancellationToken) ?? [])
+                    foreach (ToolDefinition? toolDefinition in await harnessClientToolHost.ClientToolsAsync(HttpContext, harnessUser, names_Client, cancellationToken) ?? [])
                     {
-                        if (toolDefinition?.Name is string name && names.Add(name))
+                        if (toolDefinition?.Name is not string name || !names_Declared.Contains(name))
                         {
-                            toolDefinitions_Accepted.Add(toolDefinition);
+                            continue;
                         }
+
+                        if (!names.Add(name))
+                        {
+                            Serilog.Modify.Log(Serilog.Enums.LogEventLevel.Warning, "Harness: client tool {ToolName} dropped: the name is already taken (SessionId={SessionId}).", name, chatSession.Id);
+                            continue;
+                        }
+
+                        toolDefinitions_Accepted.Add(toolDefinition);
                     }
                 }
 
@@ -390,9 +399,10 @@ namespace DiGi.Harness.WebAPI.Classes
                 Task task_KeepAlive = KeepAliveAsync(cancellationTokenSource_KeepAlive.Token);
 
                 List<ITool> tools = [.. tools_Server];
+                List<string> names_Accepted = toolDefinitions_Accepted.ConvertAll(x => x.Name!);
                 foreach (ToolDefinition toolDefinition in toolDefinitions_Accepted)
                 {
-                    tools.Add(new ClientTool(toolDefinition, chatSession, WriteAsync, chatSessionStore.ClientToolTimeout, timeProvider));
+                    tools.Add(new ClientTool(toolDefinition, chatSession, names_Accepted, WriteAsync, chatSessionStore.ClientToolTimeout, timeProvider));
                 }
 
                 chatSession.Conversation.Add(new Message(Role.User, [new TextContent(text)]));
@@ -483,13 +493,15 @@ namespace DiGi.Harness.WebAPI.Classes
         /// <param name="id">The session id.</param>
         /// <param name="jsonObject">The request body: <c>{"ToolUseId": "...", "Content": "text" | any JSON, "IsError": false}</c>; JSON content other than a string is passed on as JSON text; <c>IsError</c> defaults to false.</param>
         /// <param name="cancellationToken">The token that cancels the request.</param>
-        /// <returns>204 when the waiting call took the answer; 400 without a <c>ToolUseId</c> or with an <c>IsError</c> that is not a boolean; 401; 404 for an unknown, foreign or expired session, or a tool-use id that is not waiting (unknown, timed out or cancelled); 409 when the call has already been answered; 503 when the harness is disabled.</returns>
+        /// <returns>204 when the waiting call took the answer; 400 without a <c>ToolUseId</c> or with an <c>IsError</c> that is not a boolean; 401; 404 for an unknown, foreign or expired session, or a tool-use id that is not waiting (unknown, timed out or cancelled); 409 when the call has already been answered; 413 for a body above <see cref="Constants.Default.MaxToolResultRequestBytes"/>; 503 when the harness is disabled. It never takes the session's turn lock, which the waiting turn holds.</returns>
         [HttpPost("sessions/{id}/toolresults", Name = $"{nameof(HarnessChatController)}_{nameof(ToolResultAsync)}")]
+        [RequestSizeLimit(Constants.Default.MaxToolResultRequestBytes)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status413PayloadTooLarge)]
         [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
         public async Task<IActionResult> ToolResultAsync([FromRoute] string? id, [FromBody] JsonObject? jsonObject, CancellationToken cancellationToken = default)
         {

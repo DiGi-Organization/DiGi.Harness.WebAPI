@@ -18,7 +18,7 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 ## Modify\.Add\(this ChatSessionStore, ChatSession\) Method
 
-Adds a session to the store; when its owner then holds more than [MaxSessionsPerUser](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSessionStore.MaxSessionsPerUser 'DiGi\.Harness\.WebAPI\.Classes\.ChatSessionStore\.MaxSessionsPerUser') sessions, removes that owner's least recently used ones and answers their waiting client tool calls with an error\.
+Adds a session to the store; when its owner then holds more than [MaxSessionsPerUser](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSessionStore.MaxSessionsPerUser 'DiGi\.Harness\.WebAPI\.Classes\.ChatSessionStore\.MaxSessionsPerUser') sessions, removes that owner's least recently used ones \(even mid\-turn\) and closes them \([Close\(this ChatSession\)](DiGi.Harness.WebAPI.md#DiGi.Harness.WebAPI.Modify.Close(thisDiGi.Harness.WebAPI.Classes.ChatSession) 'DiGi\.Harness\.WebAPI\.Modify\.Close\(this DiGi\.Harness\.WebAPI\.Classes\.ChatSession\)')\)\.
 
 ```csharp
 public static bool Add(this DiGi.Harness.WebAPI.Classes.ChatSessionStore? chatSessionStore, DiGi.Harness.WebAPI.Classes.ChatSession? chatSession);
@@ -68,28 +68,28 @@ The answer: the tool\-use id, the result text and whether the tool failed\.
 [ClientToolAnswer](DiGi.Harness.WebAPI.Enums.md#DiGi.Harness.WebAPI.Enums.ClientToolAnswer 'DiGi\.Harness\.WebAPI\.Enums\.ClientToolAnswer')  
 [Accepted](DiGi.Harness.WebAPI.Enums.md#DiGi.Harness.WebAPI.Enums.ClientToolAnswer.Accepted 'DiGi\.Harness\.WebAPI\.Enums\.ClientToolAnswer\.Accepted') when handed over; [Answered](DiGi.Harness.WebAPI.Enums.md#DiGi.Harness.WebAPI.Enums.ClientToolAnswer.Answered 'DiGi\.Harness\.WebAPI\.Enums\.ClientToolAnswer\.Answered') when the call already has a result; [Unknown](DiGi.Harness.WebAPI.Enums.md#DiGi.Harness.WebAPI.Enums.ClientToolAnswer.Unknown 'DiGi\.Harness\.WebAPI\.Enums\.ClientToolAnswer\.Unknown') when no call of that id is waiting \(never made, timed out or cancelled\); [Undefined](DiGi.Harness.WebAPI.Enums.md#DiGi.Harness.WebAPI.Enums.ClientToolAnswer.Undefined 'DiGi\.Harness\.WebAPI\.Enums\.ClientToolAnswer\.Undefined') when the session, the answer or its id is missing\.
 
-<a name='DiGi.Harness.WebAPI.Modify.CloseClientToolCalls(thisDiGi.Harness.WebAPI.Classes.ChatSession)'></a>
+<a name='DiGi.Harness.WebAPI.Modify.Close(thisDiGi.Harness.WebAPI.Classes.ChatSession)'></a>
 
-## Modify\.CloseClientToolCalls\(this ChatSession\) Method
+## Modify\.Close\(this ChatSession\) Method
 
-Answers every waiting client tool call of a session with an error result, so a turn does not wait for a page that can no longer reach the session\.
+Marks a session as closed by cancelling [Closed](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSession.Closed 'DiGi\.Harness\.WebAPI\.Classes\.ChatSession\.Closed'): a client tool call still waiting for the page ends with an error result instead of waiting for a page that can no longer reach the session\.
 
-Called when the session is removed (deleted by its owner or evicted by a newer session); calls already answered keep their result.
+Called whenever a session leaves the store: deleted by its owner, evicted by a newer session of the same user (even mid-turn) or removed after its idle timeout.
 
 ```csharp
-public static int CloseClientToolCalls(this DiGi.Harness.WebAPI.Classes.ChatSession? chatSession);
+public static bool Close(this DiGi.Harness.WebAPI.Classes.ChatSession? chatSession);
 ```
 #### Parameters
 
-<a name='DiGi.Harness.WebAPI.Modify.CloseClientToolCalls(thisDiGi.Harness.WebAPI.Classes.ChatSession).chatSession'></a>
+<a name='DiGi.Harness.WebAPI.Modify.Close(thisDiGi.Harness.WebAPI.Classes.ChatSession).chatSession'></a>
 
 `chatSession` [ChatSession](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSession 'DiGi\.Harness\.WebAPI\.Classes\.ChatSession')
 
 The session\.
 
 #### Returns
-[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')  
-The number of calls answered with the error\.
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
+True when the session was open until this call\.
 
 <a name='DiGi.Harness.WebAPI.Modify.InitializeAsync(thisMicrosoft.Extensions.DependencyInjection.IServiceCollection)'></a>
 
@@ -145,13 +145,13 @@ The id of the requesting user; a session of another user is not removed\.
 
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
-True when the session was removed; its waiting client tool calls are then answered with an error \([CloseClientToolCalls\(this ChatSession\)](DiGi.Harness.WebAPI.md#DiGi.Harness.WebAPI.Modify.CloseClientToolCalls(thisDiGi.Harness.WebAPI.Classes.ChatSession) 'DiGi\.Harness\.WebAPI\.Modify\.CloseClientToolCalls\(this DiGi\.Harness\.WebAPI\.Classes\.ChatSession\)')\)\.
+True when the session was removed; its waiting client tool calls are then answered with an error \([Close\(this ChatSession\)](DiGi.Harness.WebAPI.md#DiGi.Harness.WebAPI.Modify.Close(thisDiGi.Harness.WebAPI.Classes.ChatSession) 'DiGi\.Harness\.WebAPI\.Modify\.Close\(this DiGi\.Harness\.WebAPI\.Classes\.ChatSession\)')\)\.
 
 <a name='DiGi.Harness.WebAPI.Modify.RemoveExpired(thisDiGi.Harness.WebAPI.Classes.ChatSessionStore,System.DateTimeOffset)'></a>
 
 ## Modify\.RemoveExpired\(this ChatSessionStore, DateTimeOffset\) Method
 
-Removes every session idle for longer than [IdleTimeout](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSessionStore.IdleTimeout 'DiGi\.Harness\.WebAPI\.Classes\.ChatSessionStore\.IdleTimeout'), except one whose turn is still running\.
+Removes every session idle for longer than [IdleTimeout](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSessionStore.IdleTimeout 'DiGi\.Harness\.WebAPI\.Classes\.ChatSessionStore\.IdleTimeout'), except one whose turn is still running, and closes them \([Close\(this ChatSession\)](DiGi.Harness.WebAPI.md#DiGi.Harness.WebAPI.Modify.Close(thisDiGi.Harness.WebAPI.Classes.ChatSession) 'DiGi\.Harness\.WebAPI\.Modify\.Close\(this DiGi\.Harness\.WebAPI\.Classes\.ChatSession\)')\)\.
 
 ```csharp
 public static int RemoveExpired(this DiGi.Harness.WebAPI.Classes.ChatSessionStore? chatSessionStore, System.DateTimeOffset now);
@@ -261,28 +261,28 @@ The current time, compared with [LastActivity](DiGi.Harness.WebAPI.Classes.md#Di
 [ChatSession](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSession 'DiGi\.Harness\.WebAPI\.Classes\.ChatSession')  
 The session, or null when it is missing, foreign or expired\.
 
-<a name='DiGi.Harness.WebAPI.Query.ClientToolDefinitions(thisSystem.Text.Json.Nodes.JsonNode)'></a>
+<a name='DiGi.Harness.WebAPI.Query.ClientToolNames(thisSystem.Text.Json.Nodes.JsonNode)'></a>
 
-## Query\.ClientToolDefinitions\(this JsonNode\) Method
+## Query\.ClientToolNames\(this JsonNode\) Method
 
-Reads the client tools a page declared with a message \(`ClientTools`\): an array of `{"name", "description", "input_schema"}` objects, the Anthropic tool format\.
+Reads the names of the client tools a page declared with a message \(`ClientTools`\): an array whose items are tool names, or tool objects with a `name` \(the Anthropic format of `listTools()`, so a page can send it as is\)\.
 
-A name is 1 to [MaxClientToolNameCharacters](DiGi.Harness.WebAPI.Constants.md#DiGi.Harness.WebAPI.Constants.Default.MaxClientToolNameCharacters 'DiGi\.Harness\.WebAPI\.Constants\.Default\.MaxClientToolNameCharacters') letters, digits, `_` or `-`, unique within the array; `description` is a string (empty allowed); `input_schema` is a JSON object whose `type` is `object`. At most [MaxClientTools](DiGi.Harness.WebAPI.Constants.md#DiGi.Harness.WebAPI.Constants.Default.MaxClientTools 'DiGi\.Harness\.WebAPI\.Constants\.Default\.MaxClientTools') tools.
+Only the names are read: the description and the input schema the model gets are the host's own ([IHarnessClientToolHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessClientToolHost')). A name is 1 to [MaxClientToolNameCharacters](DiGi.Harness.WebAPI.Constants.md#DiGi.Harness.WebAPI.Constants.Default.MaxClientToolNameCharacters 'DiGi\.Harness\.WebAPI\.Constants\.Default\.MaxClientToolNameCharacters') letters, digits, `_` or `-`, unique within the array; at most [MaxClientTools](DiGi.Harness.WebAPI.Constants.md#DiGi.Harness.WebAPI.Constants.Default.MaxClientTools 'DiGi\.Harness\.WebAPI\.Constants\.Default\.MaxClientTools') items.
 
 ```csharp
-public static System.Collections.Generic.List<DiGi.Harness.Classes.ToolDefinition>? ClientToolDefinitions(this System.Text.Json.Nodes.JsonNode? jsonNode);
+public static System.Collections.Generic.List<string>? ClientToolNames(this System.Text.Json.Nodes.JsonNode? jsonNode);
 ```
 #### Parameters
 
-<a name='DiGi.Harness.WebAPI.Query.ClientToolDefinitions(thisSystem.Text.Json.Nodes.JsonNode).jsonNode'></a>
+<a name='DiGi.Harness.WebAPI.Query.ClientToolNames(thisSystem.Text.Json.Nodes.JsonNode).jsonNode'></a>
 
 `jsonNode` [System\.Text\.Json\.Nodes\.JsonNode](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonnode 'System\.Text\.Json\.Nodes\.JsonNode')
 
 The `ClientTools` value of the request body\.
 
 #### Returns
-[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.Harness\.Classes\.ToolDefinition](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.tooldefinition 'DiGi\.Harness\.Classes\.ToolDefinition')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
-The definitions; empty when [jsonNode](DiGi.Harness.WebAPI.md#DiGi.Harness.WebAPI.Query.ClientToolDefinitions(thisSystem.Text.Json.Nodes.JsonNode).jsonNode 'DiGi\.Harness\.WebAPI\.Query\.ClientToolDefinitions\(this System\.Text\.Json\.Nodes\.JsonNode\)\.jsonNode') is null; null when it is not a valid declaration \(the message answers 400\)\.
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The names; empty when [jsonNode](DiGi.Harness.WebAPI.md#DiGi.Harness.WebAPI.Query.ClientToolNames(thisSystem.Text.Json.Nodes.JsonNode).jsonNode 'DiGi\.Harness\.WebAPI\.Query\.ClientToolNames\(this System\.Text\.Json\.Nodes\.JsonNode\)\.jsonNode') is null; null when it is not a valid declaration \(the message answers 400\)\.
 
 <a name='DiGi.Harness.WebAPI.Query.Transcript(thisDiGi.Harness.Classes.Conversation,DiGi.Harness.Enums.ThinkingVisibility)'></a>
 

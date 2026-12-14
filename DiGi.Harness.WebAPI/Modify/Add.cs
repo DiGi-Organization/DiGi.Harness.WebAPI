@@ -7,7 +7,7 @@ namespace DiGi.Harness.WebAPI
     public static partial class Modify
     {
         /// <summary>
-        /// Adds a session to the store; when its owner then holds more than <see cref="ChatSessionStore.MaxSessionsPerUser"/> sessions, removes that owner's least recently used ones and answers their waiting client tool calls with an error.
+        /// Adds a session to the store; when its owner then holds more than <see cref="ChatSessionStore.MaxSessionsPerUser"/> sessions, removes that owner's least recently used ones (even mid-turn) and closes them (<see cref="Close(ChatSession?)"/>).
         /// </summary>
         /// <param name="chatSessionStore">The store.</param>
         /// <param name="chatSession">The session to add.</param>
@@ -35,7 +35,7 @@ namespace DiGi.Harness.WebAPI
             {
                 if (chatSessionStore.ChatSessions.TryRemove(chatSessions_Owner[i].Id, out ChatSession? chatSession_Removed))
                 {
-                    chatSession_Removed.CloseClientToolCalls();
+                    chatSession_Removed.Close();
                 }
             }
 

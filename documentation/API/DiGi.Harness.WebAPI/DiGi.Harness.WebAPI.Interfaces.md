@@ -7,9 +7,9 @@
 
 ## IHarnessClientToolHost Interface
 
-What a web host provides when its pages may offer client tools: tools that run in the browser, declared by the page with each message \(`ClientTools`\), so the model can act on state only the page holds\.
+What a web host provides when its pages may offer client tools: tools that run in the browser, so the model can act on state only the page holds\.
 
-The host implements it on the same class as its [IHarnessHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessHost'). A host that does not implement it gets no client tools: the declared ones are ignored. Each accepted definition becomes a [ClientTool](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientTool 'DiGi\.Harness\.WebAPI\.Classes\.ClientTool') for that turn; a name that collides with a server tool is dropped by the controller.
+The page declares tools by name with each message (`ClientTools`); the host answers with <b>its own</b> definitions for the names it allows, so no text written by the page reaches the model's tool list. The host implements this on the same class as its [IHarnessHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessHost'). A host that does not implement it gets no client tools: the declared names are ignored. Each definition becomes a [ClientTool](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientTool 'DiGi\.Harness\.WebAPI\.Classes\.ClientTool') for that turn; a name that collides with a server tool, or that the page did not declare, is dropped by the controller.
 
 ```csharp
 public interface IHarnessClientToolHost : DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject, DiGi.Core.Interfaces.IObject
@@ -18,44 +18,46 @@ public interface IHarnessClientToolHost : DiGi.Harness.WebAPI.Interfaces.IHarnes
 Implements [IHarnessWebAPIObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPIObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject')
 ### Methods
 
-<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost.ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Collections.Generic.IReadOnlyList_DiGi.Harness.Classes.ToolDefinition_,System.Threading.CancellationToken)'></a>
+<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost.ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Collections.Generic.IReadOnlyList_string_,System.Threading.CancellationToken)'></a>
 
-## IHarnessClientToolHost\.ClientToolsAsync\(HttpContext, HarnessUser, IReadOnlyList\<ToolDefinition\>, CancellationToken\) Method
+## IHarnessClientToolHost\.ClientToolsAsync\(HttpContext, HarnessUser, IReadOnlyList\<string\>, CancellationToken\) Method
 
-Chooses which of the tools a page declared are offered to the model for one turn\.
+Returns the host's own definitions of the client tools a page declared, for one turn of a user's request\.
+
+A capability allowlist decides who gets client tools at all; unlike `Harness.json``AllowedUserIds`, an empty list means nobody.
 
 ```csharp
-System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<DiGi.Harness.Classes.ToolDefinition>> ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext httpContext, DiGi.Harness.WebAPI.Classes.HarnessUser harnessUser, System.Collections.Generic.IReadOnlyList<DiGi.Harness.Classes.ToolDefinition> toolDefinitions, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<DiGi.Harness.Classes.ToolDefinition>> ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext httpContext, DiGi.Harness.WebAPI.Classes.HarnessUser harnessUser, System.Collections.Generic.IReadOnlyList<string> names, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
 ```
 #### Parameters
 
-<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost.ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Collections.Generic.IReadOnlyList_DiGi.Harness.Classes.ToolDefinition_,System.Threading.CancellationToken).httpContext'></a>
+<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost.ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Collections.Generic.IReadOnlyList_string_,System.Threading.CancellationToken).httpContext'></a>
 
 `httpContext` [Microsoft\.AspNetCore\.Http\.HttpContext](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.httpcontext 'Microsoft\.AspNetCore\.Http\.HttpContext')
 
 The request\.
 
-<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost.ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Collections.Generic.IReadOnlyList_DiGi.Harness.Classes.ToolDefinition_,System.Threading.CancellationToken).harnessUser'></a>
+<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost.ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Collections.Generic.IReadOnlyList_string_,System.Threading.CancellationToken).harnessUser'></a>
 
 `harnessUser` [HarnessUser](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.HarnessUser 'DiGi\.Harness\.WebAPI\.Classes\.HarnessUser')
 
 The signed\-in user\.
 
-<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost.ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Collections.Generic.IReadOnlyList_DiGi.Harness.Classes.ToolDefinition_,System.Threading.CancellationToken).toolDefinitions'></a>
+<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost.ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Collections.Generic.IReadOnlyList_string_,System.Threading.CancellationToken).names'></a>
 
-`toolDefinitions` [System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[DiGi\.Harness\.Classes\.ToolDefinition](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.tooldefinition 'DiGi\.Harness\.Classes\.ToolDefinition')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
+`names` [System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
 
-The tools the page declared, already checked for a valid name, a description and an object input schema\.
+The tool names the page declared, already checked \(unique, at most [MaxClientTools](DiGi.Harness.WebAPI.Constants.md#DiGi.Harness.WebAPI.Constants.Default.MaxClientTools 'DiGi\.Harness\.WebAPI\.Constants\.Default\.MaxClientTools'), letters, digits, `_` and `-`\)\.
 
-<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost.ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Collections.Generic.IReadOnlyList_DiGi.Harness.Classes.ToolDefinition_,System.Threading.CancellationToken).cancellationToken'></a>
+<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost.ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Collections.Generic.IReadOnlyList_string_,System.Threading.CancellationToken).cancellationToken'></a>
 
 `cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
 
-The token that cancels the choice\.
+The token that cancels the lookup\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[DiGi\.Harness\.Classes\.ToolDefinition](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.tooldefinition 'DiGi\.Harness\.Classes\.ToolDefinition')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-The accepted definitions \(for example those on the host's allowlist\); empty to offer none\.
+The host's definitions of the declared names it allows for this user; empty to offer none\.
 
 <a name='DiGi.Harness.WebAPI.Interfaces.IHarnessHost'></a>
 

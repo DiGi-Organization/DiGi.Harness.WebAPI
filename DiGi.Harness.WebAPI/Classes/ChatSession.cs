@@ -60,8 +60,19 @@ namespace DiGi.Harness.WebAPI.Classes
 
         /// <summary>
         /// Gets the client tool calls of the session keyed by tool-use id: one entry per call a page was asked to run (<see cref="ClientTool"/>), completed by the page's answer (<see cref="Modify.Answer(ChatSession?, ToolResultContent?)"/>).
-        /// <para>An answered call stays, so a second answer is told apart from an unknown id; a call that timed out or whose turn was cancelled is removed.</para>
+        /// <para>An entry is added just before its <see cref="ClientToolCallEvent"/> is sent. An answered call stays, so a second answer is told apart from an unknown id; a call that timed out, ended with the session or whose turn was cancelled is removed.</para>
         /// </summary>
         public ConcurrentDictionary<string, TaskCompletionSource<ToolResultContent>> ClientToolCalls { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>
+        /// Gets how the client tool calls of a step ended, keyed by tool-use id, so the next client call of the same step can wait for its predecessor (<see cref="ClientTool"/>): true when it succeeded.
+        /// <para>An entry is added by whichever of the two calls comes first and removed by the successor.</para>
+        /// </summary>
+        public ConcurrentDictionary<string, TaskCompletionSource<bool>> ClientToolCallOutcomes { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>
+        /// Gets the token source cancelled when the session leaves the store (<see cref="Modify.Close(ChatSession?)"/>): deleted, evicted or expired. Work that outlives a request, such as a client tool call waiting for the page, ends on it.
+        /// </summary>
+        public CancellationTokenSource Closed { get; } = new();
     }
 }

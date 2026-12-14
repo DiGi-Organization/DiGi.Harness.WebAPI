@@ -49,5 +49,10 @@ namespace DiGi.Harness.WebAPI.Constants
         /// The maximum length of a client tool name, in characters (the model providers' limit).
         /// </summary>
         public const int MaxClientToolNameCharacters = 64;
+
+        /// <summary>
+        /// The maximum size of a page's answer to a client tool call (<c>toolresults</c>), in bytes: a few times the default result cap of 20 000 characters; a larger body answers 413.
+        /// </summary>
+        public const int MaxToolResultRequestBytes = 256 * 1024;
     }
 }

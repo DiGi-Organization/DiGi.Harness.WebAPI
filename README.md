@@ -11,42 +11,63 @@ The ASP.NET layer of [DiGi.Harness](https://github.com/DiGi-Organization/DiGi.Ha
 
 ## Client tools
 
-1. **The page declares the tools.** Each `POST sessions/{id}/messages` may carry `ClientTools`: up to 64 tools in the
-   Anthropic format, `{ "name", "description", "input_schema" }`. An invalid declaration answers 400.
-2. **The host decides which tools the model gets.** It implements `IHarnessClientToolHost` next to `IHarnessHost`.
-   - A host without it, such as DiGi.GIS.WebAPI.UI, gets no client tools and works as before.
-   - A name that collides with a server tool is dropped.
-3. **The model calls a tool.** The accepted tools become `ClientTool`s for that turn. A call streams a
-   `ClientToolCallEvent { ToolUseId, ToolName, InputJson }` and waits for the page's answer.
+Rules and the threat model: `Coding - AI Assistant.md` §5 in DiGi.Maintenance.
+
+1. **The page declares tools by name.** Each `POST sessions/{id}/messages` may carry `ClientTools`: up to 64 names.
+   Each item is a name, or an object with a `name`, such as the items `listTools()` returns. Only the names are read.
+   An invalid declaration answers 400.
+2. **The host supplies the definitions.** It implements `IHarnessClientToolHost` next to `IHarnessHost`.
+   - `ClientToolsAsync` returns the host's own definition for each declared name it allows. No description or schema
+     written by the page reaches the model's tool list.
+   - Give the user allowlist its own key: empty means nobody.
+   - A host without the interface, such as DiGi.GIS.WebAPI.UI, gets no client tools and works as before.
+   - A name that collides with a server tool, or that the page did not declare, is dropped.
+3. **The model calls a tool.** The tools become `ClientTool`s for that turn.
+   - The client calls of one step go to the page one at a time, in the model's order.
+   - A call is registered on the session, then streams `ClientToolCallEvent { ToolUseId, Name, InputJson }`, then
+     starts its timeout.
+   - After a failed call, the later client calls of the step answer "Not run" without reaching the page.
 4. **The page answers** with `POST sessions/{id}/toolresults`, body `{ "ToolUseId", "Content", "IsError" }`.
    - `Content` is a string, or any JSON, which is passed on as JSON text.
-   - Statuses: 204 accepted; 400 without an id; 401; 404 for an unknown, foreign or expired session, or an id that is not
-     waiting; 409 already answered.
-5. **When no answer comes:**
-   - The model gets an error result after `ChatSessionStore.ClientToolTimeout` (`Constants.Default.ClientToolTimeoutSeconds`,
-     120 s).
-   - A deleted session answers its waiting calls with an error.
-   - A cancelled turn removes them.
-   - Parallel calls of one step each wait for their own answer.
+   - The action never takes the session's turn lock.
+   - Statuses: 204 accepted; 400 without an id; 401; 404 for an unknown, foreign or expired session, or an id that is
+     not waiting; 409 already answered; 413 above 256 KiB.
+5. **A call ends in exactly one way:**
+   - the page's answer;
+   - an error result after `ChatSessionStore.ClientToolTimeout` (`Constants.Default.ClientToolTimeoutSeconds`, 120 s);
+   - an error result when the session closes (`ChatSession.Closed`: deleted, evicted by a newer session, or expired);
+   - a cancelled turn, which removes the call and rethrows.
 
 ```csharp
 public sealed class View3DHarnessHost : IHarnessHost, IHarnessClientToolHost
 {
-    private static readonly HashSet<string> names = ["list_objects", "select", "move"];
+    // The host's own definitions, for example generated at build time from the edit framework's listTools().
+    private static readonly Dictionary<string, ToolDefinition> toolDefinitions = [];
 
     // UserAsync, ToolsAsync and SystemPromptAsync as for any host.
 
-    public Task<IReadOnlyList<ToolDefinition>> ClientToolsAsync(HttpContext httpContext, HarnessUser harnessUser, IReadOnlyList<ToolDefinition> toolDefinitions, CancellationToken cancellationToken = default)
+    public Task<IReadOnlyList<ToolDefinition>> ClientToolsAsync(HttpContext httpContext, HarnessUser harnessUser, IReadOnlyList<string> names, CancellationToken cancellationToken = default)
     {
-        return Task.FromResult<IReadOnlyList<ToolDefinition>>([.. toolDefinitions.Where(x => x.Name is not null && names.Contains(x.Name))]);
+        List<ToolDefinition> result = [];
+        foreach (string name in names)
+        {
+            if (toolDefinitions.TryGetValue(name, out ToolDefinition? toolDefinition))
+            {
+                result.Add(toolDefinition);
+            }
+        }
+
+        return Task.FromResult<IReadOnlyList<ToolDefinition>>(result);
     }
 }
 ```
 
-In the page, `harness-chat-core.js` takes the definitions and a runner:
-- It runs the calls one at a time, in arrival order.
-- It posts what `run` returns, or the error message with `IsError` when `run` throws.
+In the page, `harness-chat-core.js` sends the names of `definitions`:
+- It calls `run(name, input)` for each `ClientToolCallEvent`.
+- It posts what `run` returns, or the error message with `IsError` when `run` throws. `runTool` returns
+  `{ ok: false }` on a refusal instead of throwing, so the adapter must throw.
 - Each call's tool row shows *in the page…*, then ok or failed.
+- A call that ran after Stop (its answer gets 404) stays applied and is marked *applied after stop*.
 
 ```js
 const chat = DiGiHarnessChat.create(container, {

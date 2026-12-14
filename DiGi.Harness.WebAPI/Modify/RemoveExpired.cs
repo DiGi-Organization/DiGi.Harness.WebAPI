@@ -7,7 +7,7 @@ namespace DiGi.Harness.WebAPI
     public static partial class Modify
     {
         /// <summary>
-        /// Removes every session idle for longer than <see cref="ChatSessionStore.IdleTimeout"/>, except one whose turn is still running.
+        /// Removes every session idle for longer than <see cref="ChatSessionStore.IdleTimeout"/>, except one whose turn is still running, and closes them (<see cref="Close(ChatSession?)"/>).
         /// </summary>
         /// <param name="chatSessionStore">The store.</param>
         /// <param name="now">The current time.</param>
@@ -30,6 +30,7 @@ namespace DiGi.Harness.WebAPI
 
                 if (((ICollection<KeyValuePair<string, ChatSession>>)chatSessionStore.ChatSessions).Remove(keyValuePair))
                 {
+                    chatSession.Close();
                     result++;
                 }
             }
