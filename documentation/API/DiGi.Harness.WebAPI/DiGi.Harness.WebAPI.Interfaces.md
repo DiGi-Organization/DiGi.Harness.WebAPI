@@ -3,6 +3,60 @@
 ## DiGi\.Harness\.WebAPI\.Interfaces Namespace
 ### Interfaces
 
+<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost'></a>
+
+## IHarnessClientToolHost Interface
+
+What a web host provides when its pages may offer client tools: tools that run in the browser, declared by the page with each message \(`ClientTools`\), so the model can act on state only the page holds\.
+
+The host implements it on the same class as its [IHarnessHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessHost'). A host that does not implement it gets no client tools: the declared ones are ignored. Each accepted definition becomes a [ClientTool](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientTool 'DiGi\.Harness\.WebAPI\.Classes\.ClientTool') for that turn; a name that collides with a server tool is dropped by the controller.
+
+```csharp
+public interface IHarnessClientToolHost : DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject, DiGi.Core.Interfaces.IObject
+```
+
+Implements [IHarnessWebAPIObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPIObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject')
+### Methods
+
+<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost.ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Collections.Generic.IReadOnlyList_DiGi.Harness.Classes.ToolDefinition_,System.Threading.CancellationToken)'></a>
+
+## IHarnessClientToolHost\.ClientToolsAsync\(HttpContext, HarnessUser, IReadOnlyList\<ToolDefinition\>, CancellationToken\) Method
+
+Chooses which of the tools a page declared are offered to the model for one turn\.
+
+```csharp
+System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<DiGi.Harness.Classes.ToolDefinition>> ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext httpContext, DiGi.Harness.WebAPI.Classes.HarnessUser harnessUser, System.Collections.Generic.IReadOnlyList<DiGi.Harness.Classes.ToolDefinition> toolDefinitions, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost.ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Collections.Generic.IReadOnlyList_DiGi.Harness.Classes.ToolDefinition_,System.Threading.CancellationToken).httpContext'></a>
+
+`httpContext` [Microsoft\.AspNetCore\.Http\.HttpContext](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.http.httpcontext 'Microsoft\.AspNetCore\.Http\.HttpContext')
+
+The request\.
+
+<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost.ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Collections.Generic.IReadOnlyList_DiGi.Harness.Classes.ToolDefinition_,System.Threading.CancellationToken).harnessUser'></a>
+
+`harnessUser` [HarnessUser](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.HarnessUser 'DiGi\.Harness\.WebAPI\.Classes\.HarnessUser')
+
+The signed\-in user\.
+
+<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost.ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Collections.Generic.IReadOnlyList_DiGi.Harness.Classes.ToolDefinition_,System.Threading.CancellationToken).toolDefinitions'></a>
+
+`toolDefinitions` [System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[DiGi\.Harness\.Classes\.ToolDefinition](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.tooldefinition 'DiGi\.Harness\.Classes\.ToolDefinition')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')
+
+The tools the page declared, already checked for a valid name, a description and an object input schema\.
+
+<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost.ClientToolsAsync(Microsoft.AspNetCore.Http.HttpContext,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Collections.Generic.IReadOnlyList_DiGi.Harness.Classes.ToolDefinition_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the choice\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.IReadOnlyList&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[DiGi\.Harness\.Classes\.ToolDefinition](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.tooldefinition 'DiGi\.Harness\.Classes\.ToolDefinition')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ireadonlylist-1 'System\.Collections\.Generic\.IReadOnlyList\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The accepted definitions \(for example those on the host's allowlist\); empty to offer none\.
+
 <a name='DiGi.Harness.WebAPI.Interfaces.IHarnessHost'></a>
 
 ## IHarnessHost Interface
@@ -114,7 +168,26 @@ public interface IHarnessWebAPIObject : DiGi.Core.Interfaces.IObject
 Derived  
 ↳ [ChatSession](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSession 'DiGi\.Harness\.WebAPI\.Classes\.ChatSession')  
 ↳ [ChatSessionStore](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSessionStore 'DiGi\.Harness\.WebAPI\.Classes\.ChatSessionStore')  
+↳ [ClientTool](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientTool 'DiGi\.Harness\.WebAPI\.Classes\.ClientTool')  
+↳ [ClientToolCallEvent](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientToolCallEvent 'DiGi\.Harness\.WebAPI\.Classes\.ClientToolCallEvent')  
 ↳ [HarnessUser](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.HarnessUser 'DiGi\.Harness\.WebAPI\.Classes\.HarnessUser')  
-↳ [IHarnessHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessHost')
+↳ [IHarnessClientToolHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessClientToolHost')  
+↳ [IHarnessHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessHost')  
+↳ [IHarnessWebAPISerializableObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPISerializableObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPISerializableObject')
 
 Implements [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject')
+
+<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPISerializableObject'></a>
+
+## IHarnessWebAPISerializableObject Interface
+
+Marker interface for all serializable objects belonging to the DiGi\.Harness\.WebAPI project\.
+
+```csharp
+public interface IHarnessWebAPISerializableObject : DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject, DiGi.Core.Interfaces.IObject, DiGi.Core.Interfaces.ISerializableObject, DiGi.Core.Interfaces.ICloneableObject<DiGi.Core.Interfaces.ISerializableObject>, DiGi.Core.Interfaces.ICloneableObject
+```
+
+Derived  
+↳ [ClientToolCallEvent](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientToolCallEvent 'DiGi\.Harness\.WebAPI\.Classes\.ClientToolCallEvent')
+
+Implements [IHarnessWebAPIObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPIObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject'), [DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject'), [DiGi\.Core\.Interfaces\.ICloneableObject&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1')[DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1'), [DiGi\.Core\.Interfaces\.ICloneableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject 'DiGi\.Core\.Interfaces\.ICloneableObject')

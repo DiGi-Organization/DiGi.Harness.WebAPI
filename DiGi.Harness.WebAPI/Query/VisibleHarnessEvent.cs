@@ -7,7 +7,7 @@ namespace DiGi.Harness.WebAPI
     {
         /// <summary>
         /// Filters one turn event by the client's thinking visibility, before it leaves the server.
-        /// <para><see cref="ThinkingVisibility.Full"/> passes thinking deltas and drops the completed-block event (the client already has the text). <see cref="ThinkingVisibility.Summary"/> (also for <see cref="ThinkingVisibility.Undefined"/>) drops the deltas and turns each completed block into one <see cref="ThinkingSummaryEvent"/> line. <see cref="ThinkingVisibility.None"/> drops all thinking. Every other event passes unchanged.</para>
+        /// <para><see cref="ThinkingVisibility.Full"/> passes thinking deltas and drops the completed-block event (the client already has the text). <see cref="ThinkingVisibility.Summary"/> (also for <see cref="ThinkingVisibility.Undefined"/>) drops the deltas and turns each completed block into one <see cref="ThinkingSummaryEvent"/> line. <see cref="ThinkingVisibility.None"/> drops all thinking. Every other event passes unchanged, <see cref="Classes.ClientToolCallEvent"/> included: the page needs it to run the tool.</para>
         /// </summary>
         /// <param name="harnessEvent">The event.</param>
         /// <param name="thinkingVisibility">The client's thinking visibility.</param>

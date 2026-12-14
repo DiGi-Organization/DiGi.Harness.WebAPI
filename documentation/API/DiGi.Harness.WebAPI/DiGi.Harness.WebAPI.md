@@ -18,7 +18,7 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 ## Modify\.Add\(this ChatSessionStore, ChatSession\) Method
 
-Adds a session to the store; when its owner then holds more than [MaxSessionsPerUser](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSessionStore.MaxSessionsPerUser 'DiGi\.Harness\.WebAPI\.Classes\.ChatSessionStore\.MaxSessionsPerUser') sessions, removes that owner's least recently used ones\.
+Adds a session to the store; when its owner then holds more than [MaxSessionsPerUser](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSessionStore.MaxSessionsPerUser 'DiGi\.Harness\.WebAPI\.Classes\.ChatSessionStore\.MaxSessionsPerUser') sessions, removes that owner's least recently used ones and answers their waiting client tool calls with an error\.
 
 ```csharp
 public static bool Add(this DiGi.Harness.WebAPI.Classes.ChatSessionStore? chatSessionStore, DiGi.Harness.WebAPI.Classes.ChatSession? chatSession);
@@ -40,6 +40,56 @@ The session to add\.
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 True when the session was added\.
+
+<a name='DiGi.Harness.WebAPI.Modify.Answer(thisDiGi.Harness.WebAPI.Classes.ChatSession,DiGi.Harness.Classes.ToolResultContent)'></a>
+
+## Modify\.Answer\(this ChatSession, ToolResultContent\) Method
+
+Hands a page's answer to the client tool call waiting for it \([ClientToolCalls](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSession.ClientToolCalls 'DiGi\.Harness\.WebAPI\.Classes\.ChatSession\.ClientToolCalls'), keyed by [DiGi\.Harness\.Classes\.ToolResultContent\.ToolUseId](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.toolresultcontent.tooluseid 'DiGi\.Harness\.Classes\.ToolResultContent\.ToolUseId')\)\.
+
+```csharp
+public static DiGi.Harness.WebAPI.Enums.ClientToolAnswer Answer(this DiGi.Harness.WebAPI.Classes.ChatSession? chatSession, DiGi.Harness.Classes.ToolResultContent? toolResultContent);
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Modify.Answer(thisDiGi.Harness.WebAPI.Classes.ChatSession,DiGi.Harness.Classes.ToolResultContent).chatSession'></a>
+
+`chatSession` [ChatSession](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSession 'DiGi\.Harness\.WebAPI\.Classes\.ChatSession')
+
+The session owning the call\.
+
+<a name='DiGi.Harness.WebAPI.Modify.Answer(thisDiGi.Harness.WebAPI.Classes.ChatSession,DiGi.Harness.Classes.ToolResultContent).toolResultContent'></a>
+
+`toolResultContent` [DiGi\.Harness\.Classes\.ToolResultContent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.toolresultcontent 'DiGi\.Harness\.Classes\.ToolResultContent')
+
+The answer: the tool\-use id, the result text and whether the tool failed\.
+
+#### Returns
+[ClientToolAnswer](DiGi.Harness.WebAPI.Enums.md#DiGi.Harness.WebAPI.Enums.ClientToolAnswer 'DiGi\.Harness\.WebAPI\.Enums\.ClientToolAnswer')  
+[Accepted](DiGi.Harness.WebAPI.Enums.md#DiGi.Harness.WebAPI.Enums.ClientToolAnswer.Accepted 'DiGi\.Harness\.WebAPI\.Enums\.ClientToolAnswer\.Accepted') when handed over; [Answered](DiGi.Harness.WebAPI.Enums.md#DiGi.Harness.WebAPI.Enums.ClientToolAnswer.Answered 'DiGi\.Harness\.WebAPI\.Enums\.ClientToolAnswer\.Answered') when the call already has a result; [Unknown](DiGi.Harness.WebAPI.Enums.md#DiGi.Harness.WebAPI.Enums.ClientToolAnswer.Unknown 'DiGi\.Harness\.WebAPI\.Enums\.ClientToolAnswer\.Unknown') when no call of that id is waiting \(never made, timed out or cancelled\); [Undefined](DiGi.Harness.WebAPI.Enums.md#DiGi.Harness.WebAPI.Enums.ClientToolAnswer.Undefined 'DiGi\.Harness\.WebAPI\.Enums\.ClientToolAnswer\.Undefined') when the session, the answer or its id is missing\.
+
+<a name='DiGi.Harness.WebAPI.Modify.CloseClientToolCalls(thisDiGi.Harness.WebAPI.Classes.ChatSession)'></a>
+
+## Modify\.CloseClientToolCalls\(this ChatSession\) Method
+
+Answers every waiting client tool call of a session with an error result, so a turn does not wait for a page that can no longer reach the session\.
+
+Called when the session is removed (deleted by its owner or evicted by a newer session); calls already answered keep their result.
+
+```csharp
+public static int CloseClientToolCalls(this DiGi.Harness.WebAPI.Classes.ChatSession? chatSession);
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Modify.CloseClientToolCalls(thisDiGi.Harness.WebAPI.Classes.ChatSession).chatSession'></a>
+
+`chatSession` [ChatSession](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSession 'DiGi\.Harness\.WebAPI\.Classes\.ChatSession')
+
+The session\.
+
+#### Returns
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')  
+The number of calls answered with the error\.
 
 <a name='DiGi.Harness.WebAPI.Modify.InitializeAsync(thisMicrosoft.Extensions.DependencyInjection.IServiceCollection)'></a>
 
@@ -95,7 +145,7 @@ The id of the requesting user; a session of another user is not removed\.
 
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
-True when the session was removed\.
+True when the session was removed; its waiting client tool calls are then answered with an error \([CloseClientToolCalls\(this ChatSession\)](DiGi.Harness.WebAPI.md#DiGi.Harness.WebAPI.Modify.CloseClientToolCalls(thisDiGi.Harness.WebAPI.Classes.ChatSession) 'DiGi\.Harness\.WebAPI\.Modify\.CloseClientToolCalls\(this DiGi\.Harness\.WebAPI\.Classes\.ChatSession\)')\)\.
 
 <a name='DiGi.Harness.WebAPI.Modify.RemoveExpired(thisDiGi.Harness.WebAPI.Classes.ChatSessionStore,System.DateTimeOffset)'></a>
 
@@ -211,6 +261,29 @@ The current time, compared with [LastActivity](DiGi.Harness.WebAPI.Classes.md#Di
 [ChatSession](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSession 'DiGi\.Harness\.WebAPI\.Classes\.ChatSession')  
 The session, or null when it is missing, foreign or expired\.
 
+<a name='DiGi.Harness.WebAPI.Query.ClientToolDefinitions(thisSystem.Text.Json.Nodes.JsonNode)'></a>
+
+## Query\.ClientToolDefinitions\(this JsonNode\) Method
+
+Reads the client tools a page declared with a message \(`ClientTools`\): an array of `{"name", "description", "input_schema"}` objects, the Anthropic tool format\.
+
+A name is 1 to [MaxClientToolNameCharacters](DiGi.Harness.WebAPI.Constants.md#DiGi.Harness.WebAPI.Constants.Default.MaxClientToolNameCharacters 'DiGi\.Harness\.WebAPI\.Constants\.Default\.MaxClientToolNameCharacters') letters, digits, `_` or `-`, unique within the array; `description` is a string (empty allowed); `input_schema` is a JSON object whose `type` is `object`. At most [MaxClientTools](DiGi.Harness.WebAPI.Constants.md#DiGi.Harness.WebAPI.Constants.Default.MaxClientTools 'DiGi\.Harness\.WebAPI\.Constants\.Default\.MaxClientTools') tools.
+
+```csharp
+public static System.Collections.Generic.List<DiGi.Harness.Classes.ToolDefinition>? ClientToolDefinitions(this System.Text.Json.Nodes.JsonNode? jsonNode);
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Query.ClientToolDefinitions(thisSystem.Text.Json.Nodes.JsonNode).jsonNode'></a>
+
+`jsonNode` [System\.Text\.Json\.Nodes\.JsonNode](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonnode 'System\.Text\.Json\.Nodes\.JsonNode')
+
+The `ClientTools` value of the request body\.
+
+#### Returns
+[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[DiGi\.Harness\.Classes\.ToolDefinition](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.tooldefinition 'DiGi\.Harness\.Classes\.ToolDefinition')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')  
+The definitions; empty when [jsonNode](DiGi.Harness.WebAPI.md#DiGi.Harness.WebAPI.Query.ClientToolDefinitions(thisSystem.Text.Json.Nodes.JsonNode).jsonNode 'DiGi\.Harness\.WebAPI\.Query\.ClientToolDefinitions\(this System\.Text\.Json\.Nodes\.JsonNode\)\.jsonNode') is null; null when it is not a valid declaration \(the message answers 400\)\.
+
 <a name='DiGi.Harness.WebAPI.Query.Transcript(thisDiGi.Harness.Classes.Conversation,DiGi.Harness.Enums.ThinkingVisibility)'></a>
 
 ## Query\.Transcript\(this Conversation, ThinkingVisibility\) Method
@@ -246,7 +319,7 @@ The filtered copy, or null when [conversation](DiGi.Harness.WebAPI.md#DiGi.Harne
 
 Filters one turn event by the client's thinking visibility, before it leaves the server\.
 
-[DiGi\.Harness\.Enums\.ThinkingVisibility\.Full](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.enums.thinkingvisibility.full 'DiGi\.Harness\.Enums\.ThinkingVisibility\.Full') passes thinking deltas and drops the completed-block event (the client already has the text). [DiGi\.Harness\.Enums\.ThinkingVisibility\.Summary](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.enums.thinkingvisibility.summary 'DiGi\.Harness\.Enums\.ThinkingVisibility\.Summary') (also for [DiGi\.Harness\.Enums\.ThinkingVisibility\.Undefined](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.enums.thinkingvisibility.undefined 'DiGi\.Harness\.Enums\.ThinkingVisibility\.Undefined')) drops the deltas and turns each completed block into one [DiGi\.Harness\.Classes\.ThinkingSummaryEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.thinkingsummaryevent 'DiGi\.Harness\.Classes\.ThinkingSummaryEvent') line. [DiGi\.Harness\.Enums\.ThinkingVisibility\.None](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.enums.thinkingvisibility.none 'DiGi\.Harness\.Enums\.ThinkingVisibility\.None') drops all thinking. Every other event passes unchanged.
+[DiGi\.Harness\.Enums\.ThinkingVisibility\.Full](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.enums.thinkingvisibility.full 'DiGi\.Harness\.Enums\.ThinkingVisibility\.Full') passes thinking deltas and drops the completed-block event (the client already has the text). [DiGi\.Harness\.Enums\.ThinkingVisibility\.Summary](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.enums.thinkingvisibility.summary 'DiGi\.Harness\.Enums\.ThinkingVisibility\.Summary') (also for [DiGi\.Harness\.Enums\.ThinkingVisibility\.Undefined](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.enums.thinkingvisibility.undefined 'DiGi\.Harness\.Enums\.ThinkingVisibility\.Undefined')) drops the deltas and turns each completed block into one [DiGi\.Harness\.Classes\.ThinkingSummaryEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.thinkingsummaryevent 'DiGi\.Harness\.Classes\.ThinkingSummaryEvent') line. [DiGi\.Harness\.Enums\.ThinkingVisibility\.None](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.enums.thinkingvisibility.none 'DiGi\.Harness\.Enums\.ThinkingVisibility\.None') drops all thinking. Every other event passes unchanged, [ClientToolCallEvent](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientToolCallEvent 'DiGi\.Harness\.WebAPI\.Classes\.ClientToolCallEvent') included: the page needs it to run the tool.
 
 ```csharp
 public static DiGi.Harness.Classes.HarnessEvent? VisibleHarnessEvent(this DiGi.Harness.Classes.HarnessEvent? harnessEvent, DiGi.Harness.Enums.ThinkingVisibility thinkingVisibility);

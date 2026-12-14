@@ -1,7 +1,9 @@
 using DiGi.Harness.Classes;
 using DiGi.Harness.WebAPI.Interfaces;
 using System;
+using System.Collections.Concurrent;
 using System.Threading;
+using System.Threading.Tasks;
 
 namespace DiGi.Harness.WebAPI.Classes
 {
@@ -55,5 +57,11 @@ namespace DiGi.Harness.WebAPI.Classes
         /// Gets the gate that lets one turn run at a time; a second request while a turn runs answers 409.
         /// </summary>
         public SemaphoreSlim SemaphoreSlim { get; } = new(1, 1);
+
+        /// <summary>
+        /// Gets the client tool calls of the session keyed by tool-use id: one entry per call a page was asked to run (<see cref="ClientTool"/>), completed by the page's answer (<see cref="Modify.Answer(ChatSession?, ToolResultContent?)"/>).
+        /// <para>An answered call stays, so a second answer is told apart from an unknown id; a call that timed out or whose turn was cancelled is removed.</para>
+        /// </summary>
+        public ConcurrentDictionary<string, TaskCompletionSource<ToolResultContent>> ClientToolCalls { get; } = new(StringComparer.Ordinal);
     }
 }

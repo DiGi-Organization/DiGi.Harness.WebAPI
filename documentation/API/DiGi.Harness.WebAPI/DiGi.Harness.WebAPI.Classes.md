@@ -54,6 +54,21 @@ The conversation, locked to one provider\.
 The creation time\.
 ### Properties
 
+<a name='DiGi.Harness.WebAPI.Classes.ChatSession.ClientToolCalls'></a>
+
+## ChatSession\.ClientToolCalls Property
+
+Gets the client tool calls of the session keyed by tool\-use id: one entry per call a page was asked to run \([ClientTool](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientTool 'DiGi\.Harness\.WebAPI\.Classes\.ClientTool')\), completed by the page's answer \([Answer\(this ChatSession, ToolResultContent\)](DiGi.Harness.WebAPI.md#DiGi.Harness.WebAPI.Modify.Answer(thisDiGi.Harness.WebAPI.Classes.ChatSession,DiGi.Harness.Classes.ToolResultContent) 'DiGi\.Harness\.WebAPI\.Modify\.Answer\(this DiGi\.Harness\.WebAPI\.Classes\.ChatSession, DiGi\.Harness\.Classes\.ToolResultContent\)')\)\.
+
+An answered call stays, so a second answer is told apart from an unknown id; a call that timed out or whose turn was cancelled is removed.
+
+```csharp
+public System.Collections.Concurrent.ConcurrentDictionary<string,System.Threading.Tasks.TaskCompletionSource<DiGi.Harness.Classes.ToolResultContent>> ClientToolCalls { get; }
+```
+
+#### Property Value
+[System\.Collections\.Concurrent\.ConcurrentDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.concurrent.concurrentdictionary-2 'System\.Collections\.Concurrent\.ConcurrentDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.concurrent.concurrentdictionary-2 'System\.Collections\.Concurrent\.ConcurrentDictionary\`2')[System\.Threading\.Tasks\.TaskCompletionSource&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.taskcompletionsource-1 'System\.Threading\.Tasks\.TaskCompletionSource\`1')[DiGi\.Harness\.Classes\.ToolResultContent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.toolresultcontent 'DiGi\.Harness\.Classes\.ToolResultContent')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.taskcompletionsource-1 'System\.Threading\.Tasks\.TaskCompletionSource\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.concurrent.concurrentdictionary-2 'System\.Collections\.Concurrent\.ConcurrentDictionary\`2')
+
 <a name='DiGi.Harness.WebAPI.Classes.ChatSession.Conversation'></a>
 
 ## ChatSession\.Conversation Property
@@ -149,28 +164,34 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 Implements [IHarnessWebAPIObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPIObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject')
 ### Constructors
 
-<a name='DiGi.Harness.WebAPI.Classes.ChatSessionStore.ChatSessionStore(System.TimeSpan,int)'></a>
+<a name='DiGi.Harness.WebAPI.Classes.ChatSessionStore.ChatSessionStore(System.TimeSpan,int,System.Nullable_System.TimeSpan_)'></a>
 
-## ChatSessionStore\(TimeSpan, int\) Constructor
+## ChatSessionStore\(TimeSpan, int, Nullable\<TimeSpan\>\) Constructor
 
 Initializes a new instance of the [ChatSessionStore](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSessionStore 'DiGi\.Harness\.WebAPI\.Classes\.ChatSessionStore') class\.
 
 ```csharp
-public ChatSessionStore(System.TimeSpan idleTimeout, int maxSessionsPerUser);
+public ChatSessionStore(System.TimeSpan idleTimeout, int maxSessionsPerUser, System.Nullable<System.TimeSpan> clientToolTimeout=null);
 ```
 #### Parameters
 
-<a name='DiGi.Harness.WebAPI.Classes.ChatSessionStore.ChatSessionStore(System.TimeSpan,int).idleTimeout'></a>
+<a name='DiGi.Harness.WebAPI.Classes.ChatSessionStore.ChatSessionStore(System.TimeSpan,int,System.Nullable_System.TimeSpan_).idleTimeout'></a>
 
 `idleTimeout` [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
 How long a session lives without a request\.
 
-<a name='DiGi.Harness.WebAPI.Classes.ChatSessionStore.ChatSessionStore(System.TimeSpan,int).maxSessionsPerUser'></a>
+<a name='DiGi.Harness.WebAPI.Classes.ChatSessionStore.ChatSessionStore(System.TimeSpan,int,System.Nullable_System.TimeSpan_).maxSessionsPerUser'></a>
 
 `maxSessionsPerUser` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
 How many sessions one user may hold; creating one more removes that user's least recently used session\.
+
+<a name='DiGi.Harness.WebAPI.Classes.ChatSessionStore.ChatSessionStore(System.TimeSpan,int,System.Nullable_System.TimeSpan_).clientToolTimeout'></a>
+
+`clientToolTimeout` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+How long a client tool call waits for the page's answer; null for [ClientToolTimeoutSeconds](DiGi.Harness.WebAPI.Constants.md#DiGi.Harness.WebAPI.Constants.Default.ClientToolTimeoutSeconds 'DiGi\.Harness\.WebAPI\.Constants\.Default\.ClientToolTimeoutSeconds')\.
 ### Properties
 
 <a name='DiGi.Harness.WebAPI.Classes.ChatSessionStore.ChatSessions'></a>
@@ -185,6 +206,19 @@ public System.Collections.Concurrent.ConcurrentDictionary<string,DiGi.Harness.We
 
 #### Property Value
 [System\.Collections\.Concurrent\.ConcurrentDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.concurrent.concurrentdictionary-2 'System\.Collections\.Concurrent\.ConcurrentDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.concurrent.concurrentdictionary-2 'System\.Collections\.Concurrent\.ConcurrentDictionary\`2')[ChatSession](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSession 'DiGi\.Harness\.WebAPI\.Classes\.ChatSession')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.concurrent.concurrentdictionary-2 'System\.Collections\.Concurrent\.ConcurrentDictionary\`2')
+
+<a name='DiGi.Harness.WebAPI.Classes.ChatSessionStore.ClientToolTimeout'></a>
+
+## ChatSessionStore\.ClientToolTimeout Property
+
+Gets how long a client tool call waits for the page's answer before the model gets an error result\.
+
+```csharp
+public System.TimeSpan ClientToolTimeout { get; }
+```
+
+#### Property Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
 
 <a name='DiGi.Harness.WebAPI.Classes.ChatSessionStore.IdleTimeout'></a>
 
@@ -212,6 +246,275 @@ public int MaxSessionsPerUser { get; }
 #### Property Value
 [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
+<a name='DiGi.Harness.WebAPI.Classes.ClientTool'></a>
+
+## ClientTool Class
+
+A tool that runs in the browser: the page declared it with the message \([IHarnessClientToolHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessClientToolHost') accepted it\), the model calls it, and the page answers\.
+
+A call registers itself on the session ([ClientToolCalls](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSession.ClientToolCalls 'DiGi\.Harness\.WebAPI\.Classes\.ChatSession\.ClientToolCalls')), emits [ClientToolCallEvent](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientToolCallEvent 'DiGi\.Harness\.WebAPI\.Classes\.ClientToolCallEvent') on the turn's event stream and waits for the page's answer to `sessions/{id}/toolresults`. Parallel calls of one step each wait for their own answer. With no answer within the timeout the model gets an error result and the call is removed; a closed session answers with an error; a cancelled turn removes the call and rethrows.
+
+```csharp
+public class ClientTool : DiGi.Harness.Interfaces.ITool, DiGi.Harness.Interfaces.IHarnessObject, DiGi.Core.Interfaces.IObject, DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → ClientTool
+
+Implements [DiGi\.Harness\.Interfaces\.ITool](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.interfaces.itool 'DiGi\.Harness\.Interfaces\.ITool'), [DiGi\.Harness\.Interfaces\.IHarnessObject](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.interfaces.iharnessobject 'DiGi\.Harness\.Interfaces\.IHarnessObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject'), [IHarnessWebAPIObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPIObject')
+### Constructors
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientTool.ClientTool(DiGi.Harness.Classes.ToolDefinition,DiGi.Harness.WebAPI.Classes.ChatSession,System.Func_DiGi.Harness.Classes.HarnessEvent,System.Threading.CancellationToken,System.Threading.Tasks.Task_,System.TimeSpan,System.TimeProvider)'></a>
+
+## ClientTool\(ToolDefinition, ChatSession, Func\<HarnessEvent,CancellationToken,Task\>, TimeSpan, TimeProvider\) Constructor
+
+Initializes a new instance of the [ClientTool](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientTool 'DiGi\.Harness\.WebAPI\.Classes\.ClientTool') class for one turn\.
+
+```csharp
+public ClientTool(DiGi.Harness.Classes.ToolDefinition toolDefinition, DiGi.Harness.WebAPI.Classes.ChatSession chatSession, System.Func<DiGi.Harness.Classes.HarnessEvent,System.Threading.CancellationToken,System.Threading.Tasks.Task>? func, System.TimeSpan timeout, System.TimeProvider? timeProvider=null);
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientTool.ClientTool(DiGi.Harness.Classes.ToolDefinition,DiGi.Harness.WebAPI.Classes.ChatSession,System.Func_DiGi.Harness.Classes.HarnessEvent,System.Threading.CancellationToken,System.Threading.Tasks.Task_,System.TimeSpan,System.TimeProvider).toolDefinition'></a>
+
+`toolDefinition` [DiGi\.Harness\.Classes\.ToolDefinition](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.tooldefinition 'DiGi\.Harness\.Classes\.ToolDefinition')
+
+The definition the page declared\.
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientTool.ClientTool(DiGi.Harness.Classes.ToolDefinition,DiGi.Harness.WebAPI.Classes.ChatSession,System.Func_DiGi.Harness.Classes.HarnessEvent,System.Threading.CancellationToken,System.Threading.Tasks.Task_,System.TimeSpan,System.TimeProvider).chatSession'></a>
+
+`chatSession` [ChatSession](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSession 'DiGi\.Harness\.WebAPI\.Classes\.ChatSession')
+
+The session whose page answers the calls\.
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientTool.ClientTool(DiGi.Harness.Classes.ToolDefinition,DiGi.Harness.WebAPI.Classes.ChatSession,System.Func_DiGi.Harness.Classes.HarnessEvent,System.Threading.CancellationToken,System.Threading.Tasks.Task_,System.TimeSpan,System.TimeProvider).func'></a>
+
+`func` [System\.Func&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[DiGi\.Harness\.Classes\.HarnessEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.harnessevent 'DiGi\.Harness\.Classes\.HarnessEvent')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')[,](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')[System\.Threading\.Tasks\.Task](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task 'System\.Threading\.Tasks\.Task')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.func-3 'System\.Func\`3')
+
+The turn's event handler that streams [ClientToolCallEvent](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientToolCallEvent 'DiGi\.Harness\.WebAPI\.Classes\.ClientToolCallEvent') to the page, or null\.
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientTool.ClientTool(DiGi.Harness.Classes.ToolDefinition,DiGi.Harness.WebAPI.Classes.ChatSession,System.Func_DiGi.Harness.Classes.HarnessEvent,System.Threading.CancellationToken,System.Threading.Tasks.Task_,System.TimeSpan,System.TimeProvider).timeout'></a>
+
+`timeout` [System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+How long a call waits for the page's answer\.
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientTool.ClientTool(DiGi.Harness.Classes.ToolDefinition,DiGi.Harness.WebAPI.Classes.ChatSession,System.Func_DiGi.Harness.Classes.HarnessEvent,System.Threading.CancellationToken,System.Threading.Tasks.Task_,System.TimeSpan,System.TimeProvider).timeProvider'></a>
+
+`timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
+
+The clock of the timeout and of the event's elapsed time; null for [System\.TimeProvider\.System](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider.system 'System\.TimeProvider\.System')\.
+### Properties
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientTool.ChatSession'></a>
+
+## ClientTool\.ChatSession Property
+
+Gets the session whose page answers the calls\.
+
+```csharp
+public DiGi.Harness.WebAPI.Classes.ChatSession ChatSession { get; }
+```
+
+#### Property Value
+[ChatSession](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSession 'DiGi\.Harness\.WebAPI\.Classes\.ChatSession')
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientTool.Timeout'></a>
+
+## ClientTool\.Timeout Property
+
+Gets how long a call waits for the page's answer\.
+
+```csharp
+public System.TimeSpan Timeout { get; }
+```
+
+#### Property Value
+[System\.TimeSpan](https://learn.microsoft.com/en-us/dotnet/api/system.timespan 'System\.TimeSpan')
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientTool.TimeProvider'></a>
+
+## ClientTool\.TimeProvider Property
+
+Gets the clock of the timeout and of the event's elapsed time\.
+
+```csharp
+public System.TimeProvider TimeProvider { get; }
+```
+
+#### Property Value
+[System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientTool.ToolDefinition'></a>
+
+## ClientTool\.ToolDefinition Property
+
+Gets the definition sent to the model, as the page declared it\.
+
+```csharp
+public DiGi.Harness.Classes.ToolDefinition ToolDefinition { get; }
+```
+
+Implements [ToolDefinition](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.interfaces.itool.tooldefinition 'DiGi\.Harness\.Interfaces\.ITool\.ToolDefinition')
+
+#### Property Value
+[DiGi\.Harness\.Classes\.ToolDefinition](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.tooldefinition 'DiGi\.Harness\.Classes\.ToolDefinition')
+### Methods
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientTool.InvokeAsync(DiGi.Harness.Classes.ToolUseContent,System.Threading.CancellationToken)'></a>
+
+## ClientTool\.InvokeAsync\(ToolUseContent, CancellationToken\) Method
+
+Asks the page to run the tool and waits for its answer\.
+
+```csharp
+public System.Threading.Tasks.Task<DiGi.Harness.Classes.ToolResultContent> InvokeAsync(DiGi.Harness.Classes.ToolUseContent toolUseContent, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientTool.InvokeAsync(DiGi.Harness.Classes.ToolUseContent,System.Threading.CancellationToken).toolUseContent'></a>
+
+`toolUseContent` [DiGi\.Harness\.Classes\.ToolUseContent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.toolusecontent 'DiGi\.Harness\.Classes\.ToolUseContent')
+
+The call made by the model, including its input\.
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientTool.InvokeAsync(DiGi.Harness.Classes.ToolUseContent,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the turn\.
+
+Implements [InvokeAsync\(ToolUseContent, CancellationToken\)](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.interfaces.itool.invokeasync#digi-harness-interfaces-itool-invokeasync(digi-harness-classes-toolusecontent-system-threading-cancellationtoken) 'DiGi\.Harness\.Interfaces\.ITool\.InvokeAsync\(DiGi\.Harness\.Classes\.ToolUseContent,System\.Threading\.CancellationToken\)')
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[DiGi\.Harness\.Classes\.ToolResultContent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.toolresultcontent 'DiGi\.Harness\.Classes\.ToolResultContent')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The page's answer \(its text and error flag\); an error result when the call has no id, the id is already waiting, the page did not answer within [Timeout](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientTool.Timeout 'DiGi\.Harness\.WebAPI\.Classes\.ClientTool\.Timeout'), or the session was closed\.
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientToolCallEvent'></a>
+
+## ClientToolCallEvent Class
+
+The model called a client tool: the page runs it and posts the result to `sessions/{id}/toolresults` with the same [ToolUseId](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientToolCallEvent.ToolUseId 'DiGi\.Harness\.WebAPI\.Classes\.ClientToolCallEvent\.ToolUseId')\.
+
+Emitted by [ClientTool](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientTool 'DiGi\.Harness\.WebAPI\.Classes\.ClientTool') after the [DiGi\.Harness\.Classes\.ToolCallStartedEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.toolcallstartedevent 'DiGi\.Harness\.Classes\.ToolCallStartedEvent') of the same call and before its [DiGi\.Harness\.Classes\.ToolCallCompletedEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.toolcallcompletedevent 'DiGi\.Harness\.Classes\.ToolCallCompletedEvent'). The serialized type name (`_type`) is a wire contract of `harness-chat-core.js`.
+
+```csharp
+public class ClientToolCallEvent : DiGi.Harness.Classes.HarnessEvent, DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPISerializableObject, DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject, DiGi.Core.Interfaces.IObject, DiGi.Core.Interfaces.ISerializableObject, DiGi.Core.Interfaces.ICloneableObject<DiGi.Core.Interfaces.ISerializableObject>, DiGi.Core.Interfaces.ICloneableObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [DiGi\.Core\.Classes\.Object](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.object 'DiGi\.Core\.Classes\.Object') → [DiGi\.Core\.Classes\.SerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.classes.serializableobject 'DiGi\.Core\.Classes\.SerializableObject') → [DiGi\.Harness\.Classes\.HarnessEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.harnessevent 'DiGi\.Harness\.Classes\.HarnessEvent') → ClientToolCallEvent
+
+Implements [IHarnessWebAPISerializableObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPISerializableObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPISerializableObject'), [IHarnessWebAPIObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPIObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject'), [DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject'), [DiGi\.Core\.Interfaces\.ICloneableObject&lt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1')[DiGi\.Core\.Interfaces\.ISerializableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iserializableobject 'DiGi\.Core\.Interfaces\.ISerializableObject')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject-1 'DiGi\.Core\.Interfaces\.ICloneableObject\`1'), [DiGi\.Core\.Interfaces\.ICloneableObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.icloneableobject 'DiGi\.Core\.Interfaces\.ICloneableObject')
+### Constructors
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientToolCallEvent.ClientToolCallEvent(DiGi.Harness.WebAPI.Classes.ClientToolCallEvent)'></a>
+
+## ClientToolCallEvent\(ClientToolCallEvent\) Constructor
+
+Initializes a new instance of the [ClientToolCallEvent](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientToolCallEvent 'DiGi\.Harness\.WebAPI\.Classes\.ClientToolCallEvent') class by copying another instance\.
+
+```csharp
+public ClientToolCallEvent(DiGi.Harness.WebAPI.Classes.ClientToolCallEvent? clientToolCallEvent);
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientToolCallEvent.ClientToolCallEvent(DiGi.Harness.WebAPI.Classes.ClientToolCallEvent).clientToolCallEvent'></a>
+
+`clientToolCallEvent` [ClientToolCallEvent](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientToolCallEvent 'DiGi\.Harness\.WebAPI\.Classes\.ClientToolCallEvent')
+
+The instance to copy from\.
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientToolCallEvent.ClientToolCallEvent(string,string,string,double)'></a>
+
+## ClientToolCallEvent\(string, string, string, double\) Constructor
+
+Initializes a new instance of the [ClientToolCallEvent](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientToolCallEvent 'DiGi\.Harness\.WebAPI\.Classes\.ClientToolCallEvent') class\.
+
+```csharp
+public ClientToolCallEvent(string? toolUseId, string? toolName, string? inputJson, double elapsedMilliseconds);
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientToolCallEvent.ClientToolCallEvent(string,string,string,double).toolUseId'></a>
+
+`toolUseId` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The call identifier, echoed by the page's answer\.
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientToolCallEvent.ClientToolCallEvent(string,string,string,double).toolName'></a>
+
+`toolName` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name of the client tool\.
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientToolCallEvent.ClientToolCallEvent(string,string,string,double).inputJson'></a>
+
+`inputJson` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The input as JSON text\.
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientToolCallEvent.ClientToolCallEvent(string,string,string,double).elapsedMilliseconds'></a>
+
+`elapsedMilliseconds` [System\.Double](https://learn.microsoft.com/en-us/dotnet/api/system.double 'System\.Double')
+
+The time elapsed since the turn started, in milliseconds\.
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientToolCallEvent.ClientToolCallEvent(System.Text.Json.Nodes.JsonObject)'></a>
+
+## ClientToolCallEvent\(JsonObject\) Constructor
+
+Initializes a new instance of the [ClientToolCallEvent](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientToolCallEvent 'DiGi\.Harness\.WebAPI\.Classes\.ClientToolCallEvent') class from a JSON object\.
+
+```csharp
+public ClientToolCallEvent(System.Text.Json.Nodes.JsonObject? jsonObject);
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientToolCallEvent.ClientToolCallEvent(System.Text.Json.Nodes.JsonObject).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The JSON object to read from\.
+### Properties
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientToolCallEvent.InputJson'></a>
+
+## ClientToolCallEvent\.InputJson Property
+
+Gets the input as JSON text\.
+
+```csharp
+public string? InputJson { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientToolCallEvent.ToolName'></a>
+
+## ClientToolCallEvent\.ToolName Property
+
+Gets the name of the client tool\.
+
+```csharp
+public string? ToolName { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Harness.WebAPI.Classes.ClientToolCallEvent.ToolUseId'></a>
+
+## ClientToolCallEvent\.ToolUseId Property
+
+Gets the call identifier, echoed by the page's answer\.
+
+```csharp
+public string? ToolUseId { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Harness.WebAPI.Classes.HarnessChatController'></a>
 
 ## HarnessChatController Class
@@ -219,6 +522,8 @@ public int MaxSessionsPerUser { get; }
 The chat endpoints of the harness \(`harness/harnesschat`\): configuration, sessions, and one streamed turn per message\.
 
 Every endpoint needs a signed-in user (resolved by the host's [IHarnessHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessHost')) allowed by the configuration, and answers 401 otherwise; `configuration` instead answers `Enabled: false` so a client can hide its chat button. A disabled harness or an unusable provider answers 503. Once a message stream has started its status cannot change, so later failures arrive as [DiGi\.Harness\.Classes\.ErrorEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.errorevent 'DiGi\.Harness\.Classes\.ErrorEvent')s followed by [DiGi\.Harness\.Classes\.TurnCompletedEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.turncompletedevent 'DiGi\.Harness\.Classes\.TurnCompletedEvent').
+
+<b>Client tools.</b> A page may declare tools that run in the browser with each message (`ClientTools`). When the host implements [IHarnessClientToolHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessClientToolHost'), the accepted ones are offered to the model as [ClientTool](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientTool 'DiGi\.Harness\.WebAPI\.Classes\.ClientTool')s: a call streams [ClientToolCallEvent](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientToolCallEvent 'DiGi\.Harness\.WebAPI\.Classes\.ClientToolCallEvent') and waits for the page's answer to `sessions/{id}/toolresults`.
 
 ```csharp
 public class HarnessChatController : DiGi.WebAPI.Classes.WebAPIController
@@ -402,7 +707,7 @@ The session id\.
 
 `jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
 
-The request body: `{"Text": "...", "ThinkingVisibility": "Full" | "Summary" | "None"}`\.
+The request body: `{"Text": "...", "ThinkingVisibility": "Full" | "Summary" | "None", "ClientTools": [{"name", "description", "input_schema"}]}`; `ClientTools` is optional and read by [ClientToolDefinitions\(this JsonNode\)](DiGi.Harness.WebAPI.md#DiGi.Harness.WebAPI.Query.ClientToolDefinitions(thisSystem.Text.Json.Nodes.JsonNode) 'DiGi\.Harness\.WebAPI\.Query\.ClientToolDefinitions\(this System\.Text\.Json\.Nodes\.JsonNode\)')\.
 
 <a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.MessageAsync(string,System.Text.Json.Nodes.JsonObject,System.Threading.CancellationToken).cancellationToken'></a>
 
@@ -412,7 +717,7 @@ The token that cancels the turn; ASP\.NET signals it when the client disconnects
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-The event stream; before it starts: 400 for empty or too long text, 401, 404 for an unknown session, 409 when a turn of the session is already running, 503 when the harness is disabled or the session's provider is no longer usable\.
+The event stream; before it starts: 400 for empty or too long text or an invalid `ClientTools` declaration, 401, 404 for an unknown session, 409 when a turn of the session is already running, 503 when the harness is disabled or the session's provider is no longer usable\.
 
 <a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.SessionAsync(string,System.Nullable_DiGi.Harness.Enums.ThinkingVisibility_,System.Threading.CancellationToken)'></a>
 
@@ -446,6 +751,39 @@ The token that cancels the request\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 200 with the conversation; 401; 404 for an unknown, foreign or expired session; 503 when the harness is disabled\.
+
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.ToolResultAsync(string,System.Text.Json.Nodes.JsonObject,System.Threading.CancellationToken)'></a>
+
+## HarnessChatController\.ToolResultAsync\(string, JsonObject, CancellationToken\) Method
+
+Answers a client tool call: the page posts the result of a tool it ran after a [ClientToolCallEvent](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientToolCallEvent 'DiGi\.Harness\.WebAPI\.Classes\.ClientToolCallEvent') of the session's running turn, and the model gets it as the tool result\.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> ToolResultAsync(string? id, System.Text.Json.Nodes.JsonObject? jsonObject, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.ToolResultAsync(string,System.Text.Json.Nodes.JsonObject,System.Threading.CancellationToken).id'></a>
+
+`id` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The session id\.
+
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.ToolResultAsync(string,System.Text.Json.Nodes.JsonObject,System.Threading.CancellationToken).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+The request body: `{"ToolUseId": "...", "Content": "text" | any JSON, "IsError": false}`; JSON content other than a string is passed on as JSON text; `IsError` defaults to false\.
+
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.ToolResultAsync(string,System.Text.Json.Nodes.JsonObject,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+204 when the waiting call took the answer; 400 without a `ToolUseId` or with an `IsError` that is not a boolean; 401; 404 for an unknown, foreign or expired session, or a tool\-use id that is not waiting \(unknown, timed out or cancelled\); 409 when the call has already been answered; 503 when the harness is disabled\.
 
 <a name='DiGi.Harness.WebAPI.Classes.HarnessUser'></a>
 

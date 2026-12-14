@@ -7,6 +7,62 @@ The ASP.NET layer of [DiGi.Harness](https://github.com/DiGi-Organization/DiGi.Ha
 - **`IHarnessHost`** is what each host implements: who the user is, which tools that user gets, and the system prompt. Nothing project-specific lives here.
 - **`ChatSessionStore`** keeps sessions in memory, owned by a user and expiring after an idle time.
 - **`wwwroot/js/harness-chat-core.js`** is a framework-free chat widget: live status, elapsed time, the tool-call history, a thinking-visibility selector, a Stop button, and an Export button (right of New chat) that asks *Messages only* (default) or *Full*. In an answer, `[label](address)` and bare addresses become links that open in a new tab; only absolute `http(s)` addresses do. Hosts copy it in with a build target.
+- **Client tools** run in the browser, so the model can act on state only the page holds (a 3D View's document, selection or camera). See below.
+
+## Client tools
+
+1. **The page declares the tools.** Each `POST sessions/{id}/messages` may carry `ClientTools`: up to 64 tools in the
+   Anthropic format, `{ "name", "description", "input_schema" }`. An invalid declaration answers 400.
+2. **The host decides which tools the model gets.** It implements `IHarnessClientToolHost` next to `IHarnessHost`.
+   - A host without it, such as DiGi.GIS.WebAPI.UI, gets no client tools and works as before.
+   - A name that collides with a server tool is dropped.
+3. **The model calls a tool.** The accepted tools become `ClientTool`s for that turn. A call streams a
+   `ClientToolCallEvent { ToolUseId, ToolName, InputJson }` and waits for the page's answer.
+4. **The page answers** with `POST sessions/{id}/toolresults`, body `{ "ToolUseId", "Content", "IsError" }`.
+   - `Content` is a string, or any JSON, which is passed on as JSON text.
+   - Statuses: 204 accepted; 400 without an id; 401; 404 for an unknown, foreign or expired session, or an id that is not
+     waiting; 409 already answered.
+5. **When no answer comes:**
+   - The model gets an error result after `ChatSessionStore.ClientToolTimeout` (`Constants.Default.ClientToolTimeoutSeconds`,
+     120 s).
+   - A deleted session answers its waiting calls with an error.
+   - A cancelled turn removes them.
+   - Parallel calls of one step each wait for their own answer.
+
+```csharp
+public sealed class View3DHarnessHost : IHarnessHost, IHarnessClientToolHost
+{
+    private static readonly HashSet<string> names = ["list_objects", "select", "move"];
+
+    // UserAsync, ToolsAsync and SystemPromptAsync as for any host.
+
+    public Task<IReadOnlyList<ToolDefinition>> ClientToolsAsync(HttpContext httpContext, HarnessUser harnessUser, IReadOnlyList<ToolDefinition> toolDefinitions, CancellationToken cancellationToken = default)
+    {
+        return Task.FromResult<IReadOnlyList<ToolDefinition>>([.. toolDefinitions.Where(x => x.Name is not null && names.Contains(x.Name))]);
+    }
+}
+```
+
+In the page, `harness-chat-core.js` takes the definitions and a runner:
+- It runs the calls one at a time, in arrival order.
+- It posts what `run` returns, or the error message with `IsError` when `run` throws.
+- Each call's tool row shows *in the page…*, then ok or failed.
+
+```js
+const chat = DiGiHarnessChat.create(container, {
+    clientTools: {
+        definitions: digiEdit.listTools(),
+        run: async (name, input) => {
+            const outcome = await digiEdit.runTool(name, input);
+            if (!outcome.ok) {
+                throw new Error(outcome.error);
+            }
+
+            return outcome.result;
+        },
+    },
+});
+```
 
 ## 💻 Coding Guidelines for Developers & AI Agents
 

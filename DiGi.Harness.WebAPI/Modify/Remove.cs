@@ -12,7 +12,7 @@ namespace DiGi.Harness.WebAPI
         /// <param name="chatSessionStore">The store.</param>
         /// <param name="id">The session id.</param>
         /// <param name="ownerId">The id of the requesting user; a session of another user is not removed.</param>
-        /// <returns>True when the session was removed.</returns>
+        /// <returns>True when the session was removed; its waiting client tool calls are then answered with an error (<see cref="CloseClientToolCalls(ChatSession?)"/>).</returns>
         public static bool Remove(this ChatSessionStore? chatSessionStore, string? id, string? ownerId)
         {
             if (chatSessionStore is null || string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(ownerId))
@@ -25,7 +25,13 @@ namespace DiGi.Harness.WebAPI
                 return false;
             }
 
-            return ((ICollection<KeyValuePair<string, ChatSession>>)chatSessionStore.ChatSessions).Remove(new KeyValuePair<string, ChatSession>(id, chatSession));
+            if (!((ICollection<KeyValuePair<string, ChatSession>>)chatSessionStore.ChatSessions).Remove(new KeyValuePair<string, ChatSession>(id, chatSession)))
+            {
+                return false;
+            }
+
+            chatSession.CloseClientToolCalls();
+            return true;
         }
     }
 }

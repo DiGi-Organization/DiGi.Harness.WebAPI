@@ -34,5 +34,20 @@ namespace DiGi.Harness.WebAPI.Constants
         /// How often a comment line keeps an idle event stream open through proxies, in seconds.
         /// </summary>
         public const int KeepAliveSeconds = 15;
+
+        /// <summary>
+        /// How long a client tool call waits for the page's answer, in seconds.
+        /// </summary>
+        public const int ClientToolTimeoutSeconds = 120;
+
+        /// <summary>
+        /// The maximum number of client tools a page may declare with one message.
+        /// </summary>
+        public const int MaxClientTools = 64;
+
+        /// <summary>
+        /// The maximum length of a client tool name, in characters (the model providers' limit).
+        /// </summary>
+        public const int MaxClientToolNameCharacters = 64;
     }
 }

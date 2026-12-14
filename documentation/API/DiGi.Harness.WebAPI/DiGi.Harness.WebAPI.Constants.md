@@ -16,6 +16,19 @@ public static class Default
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Default
 ### Fields
 
+<a name='DiGi.Harness.WebAPI.Constants.Default.ClientToolTimeoutSeconds'></a>
+
+## Default\.ClientToolTimeoutSeconds Field
+
+How long a client tool call waits for the page's answer, in seconds\.
+
+```csharp
+public const int ClientToolTimeoutSeconds = 120;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
 <a name='DiGi.Harness.WebAPI.Constants.Default.HttpClientName'></a>
 
 ## Default\.HttpClientName Field
@@ -37,6 +50,32 @@ How often a comment line keeps an idle event stream open through proxies, in sec
 
 ```csharp
 public const int KeepAliveSeconds = 15;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Harness.WebAPI.Constants.Default.MaxClientToolNameCharacters'></a>
+
+## Default\.MaxClientToolNameCharacters Field
+
+The maximum length of a client tool name, in characters \(the model providers' limit\)\.
+
+```csharp
+public const int MaxClientToolNameCharacters = 64;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Harness.WebAPI.Constants.Default.MaxClientTools'></a>
+
+## Default\.MaxClientTools Field
+
+The maximum number of client tools a page may declare with one message\.
+
+```csharp
+public const int MaxClientTools = 64;
 ```
 
 #### Field Value
