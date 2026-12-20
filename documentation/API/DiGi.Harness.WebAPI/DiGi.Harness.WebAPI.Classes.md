@@ -726,6 +726,8 @@ The token that cancels the request\.
 
 Sends a user message and streams one turn of the agent loop as `text/event-stream`: one compact JSON event per `data:` line, the serialized type name in `_type`, ending with [DiGi\.Harness\.Classes\.TurnCompletedEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.turncompletedevent 'DiGi\.Harness\.Classes\.TurnCompletedEvent')\.
 
+The categories of the harness are written through unchanged, so a client can tell the kinds of failure apart without knowing the provider's own answer: a key the provider refuses arrives as `ErrorEvent` with `ErrorCategory``KeyRefused` (an HTTP 401), a limit or credit used up as `LimitReached` (402 or 429), anything else upstream as `UpstreamFault` (500 and above) - and the `TurnCompletedEvent` that follows carries the same category in its `TurnResult`, which is the one the client reads at the end of a turn. An unexpected server fault of this host is written as `UpstreamFault` with both events, since nothing upstream can be named for it.
+
 Thinking is filtered on the server by `ThinkingVisibility` ([VisibleHarnessEvent\(this HarnessEvent, ThinkingVisibility\)](DiGi.Harness.WebAPI.md#DiGi.Harness.WebAPI.Query.VisibleHarnessEvent(thisDiGi.Harness.Classes.HarnessEvent,DiGi.Harness.Enums.ThinkingVisibility) 'DiGi\.Harness\.WebAPI\.Query\.VisibleHarnessEvent\(this DiGi\.Harness\.Classes\.HarnessEvent, DiGi\.Harness\.Enums\.ThinkingVisibility\)')), so `None` sends no thinking at all. Closing the connection cancels the turn. A comment line every few seconds keeps the stream open through proxies while a tool runs.
 
 ```csharp
