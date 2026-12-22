@@ -94,5 +94,15 @@ namespace DiGi.Harness.WebAPI.Constants
         /// The header that says a request comes from the assistant. A request carrying it may not use a user's own models.
         /// </summary>
         public const string SubjectHeaderName = "X-DiGi-Subject";
+
+        /// <summary>
+        /// The most characters of a connection's name the chat shows.
+        /// </summary>
+        public const int MaxOwnModelNameCharacters = 60;
+
+        /// <summary>
+        /// The last characters of a key that are kept readable beside the sealed key, as the settings card does.
+        /// </summary>
+        public const int KeyHintCharacters = 4;
     }
 }

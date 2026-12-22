@@ -3,6 +3,41 @@
 ## DiGi\.Harness\.WebAPI\.Enums Namespace
 ### Enums
 
+<a name='DiGi.Harness.WebAPI.Enums.AssistantAccess'></a>
+
+## AssistantAccess Enum
+
+What the operator lets an account do with the assistant\. The numbers are those of the user service\.
+
+```csharp
+public enum AssistantAccess
+```
+### Fields
+
+<a name='DiGi.Harness.WebAPI.Enums.AssistantAccess.Undefined'></a>
+
+`Undefined` 0
+
+Never set; no assistant\.
+
+<a name='DiGi.Harness.WebAPI.Enums.AssistantAccess.Off'></a>
+
+`Off` 1
+
+No assistant\.
+
+<a name='DiGi.Harness.WebAPI.Enums.AssistantAccess.OwnModels'></a>
+
+`OwnModels` 2
+
+Only models the user connects and pays for\.
+
+<a name='DiGi.Harness.WebAPI.Enums.AssistantAccess.AllModels'></a>
+
+`AllModels` 3
+
+Own models and the models the operator pays for\.
+
 <a name='DiGi.Harness.WebAPI.Enums.ClientToolAnswer'></a>
 
 ## ClientToolAnswer Enum

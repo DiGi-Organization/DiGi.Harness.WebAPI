@@ -22,9 +22,10 @@ namespace DiGi.Harness.WebAPI.Classes
 {
     /// <summary>
     /// The chat endpoints of the harness (<c>harness/harnesschat</c>): configuration, sessions, and one streamed turn per message.
-    /// <para>Every endpoint needs a signed-in user (resolved by the host's <see cref="IHarnessHost"/>) allowed by the configuration, and answers 401 otherwise; <c>configuration</c> instead answers <c>Enabled: false</c> so a client can hide its chat button. A disabled harness or an unusable provider answers 503. Once a message stream has started its status cannot change, so later failures arrive as <see cref="ErrorEvent"/>s followed by <see cref="TurnCompletedEvent"/>.</para>
+    /// <para>Every endpoint needs a signed-in user (resolved by the host's <see cref="IHarnessHost"/>) and answers 401 otherwise; <c>configuration</c> instead answers <c>Enabled: false</c> so a client can hide its chat button. On a host without <see cref="IHarnessModelHost"/> the user must also be allowed by the configuration. A disabled harness or an unusable provider answers 503. Once a message stream has started its status cannot change, so later failures arrive as <see cref="ErrorEvent"/>s followed by <see cref="TurnCompletedEvent"/>.</para>
     /// <para><b>Client tools.</b> A page may declare, by name, tools that run in the browser with each message (<c>ClientTools</c>). When the host implements <see cref="IHarnessClientToolHost"/>, it supplies its own definitions of the names it allows, and they are offered to the model as <see cref="ClientTool"/>s: a call streams <see cref="ClientToolCallEvent"/> and waits for the page's answer to <c>sessions/{id}/toolresults</c>, which never takes the session's turn lock.</para>
-    /// <para><b>Own models.</b> When the host implements <see cref="IHarnessModelHost"/>, <c>services</c>, <c>models/available</c> and <c>models/{id}/test</c> serve the users' own connections. They take a signed-in user whatever the configuration allows the chat, since they spend only the user's money.</para>
+    /// <para><b>Own models.</b> When the host implements <see cref="IHarnessModelHost"/>, <c>services</c>, <c>models/available</c> and <c>models/{id}/test</c> serve the users' own connections. They take a signed-in user whatever the account's access to the chat, since they spend only the user's money.</para>
+    /// <para><b>Who may chat, and how much.</b> On such a host the list of allowed users is not read. <c>configuration</c>, <c>sessions</c> and each message ask the user service for the account's access; DiGi's models need the access to all models. Each message also reads the account's limits, is counted before the first model call and has its tokens counted after each call; whatever cannot be read or counted refuses. A refusal answers <c>{ "Reason", "Message" }</c>. A session with a model <c>own:&lt;id&gt;</c> holds that id, never a key: the connection is opened for one turn, and no other model ever answers in its place.</para>
     /// </summary>
     [ApiController]
     [Route("harness/[controller]")]
@@ -57,7 +58,7 @@ namespace DiGi.Harness.WebAPI.Classes
         }
 
         /// <summary>
-        /// Returns whether the chat is available to the signed-in user, the selectable providers (name, display name and model; never a URI or key) and the thinking visibility options.
+        /// Returns whether the chat is available to the signed-in user, the selectable providers (name, display name and model, an own model also its service and whether it is chat only; never a URI or key) and the thinking visibility options.
         /// </summary>
         /// <param name="cancellationToken">The token that cancels the request.</param>
         /// <returns>200 with the configuration (<c>Enabled: false</c> when the harness is off or the user is not allowed); 401 when nobody is signed in.</returns>
@@ -70,6 +71,11 @@ namespace DiGi.Harness.WebAPI.Classes
             if (harnessUser is null)
             {
                 return Unauthorized();
+            }
+
+            if (harnessHost is IHarnessModelHost harnessModelHost)
+            {
+                return await ModelHostConfigurationAsync(harnessModelHost, harnessUser, cancellationToken);
             }
 
             bool enabled = harnessConfiguration.IsAllowed(harnessUser.Id);
@@ -112,11 +118,13 @@ namespace DiGi.Harness.WebAPI.Classes
         /// </summary>
         /// <param name="jsonObject">The request body: <c>{"Provider": "name"}</c>; an empty name or body selects the default provider.</param>
         /// <param name="cancellationToken">The token that cancels the request.</param>
-        /// <returns>200 with <c>{"Id", "ProviderName", "DisplayName"}</c>; 400 for an unknown provider; 401; 503 when the harness is disabled or has no usable provider.</returns>
+        /// <returns>200 with <c>{"Id", "ProviderName", "DisplayName"}</c>; 400 for an unknown provider; 401; 403 when the account may not use the assistant or this model; 410 for an own model that no longer exists; 503 when the harness is disabled, has no usable provider or the user service did not answer.</returns>
         [HttpPost("sessions", Name = $"{nameof(HarnessChatController)}_{nameof(CreateSessionAsync)}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status410Gone)]
         [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
         public async Task<IActionResult> CreateSessionAsync([FromBody] JsonObject? jsonObject, CancellationToken cancellationToken = default)
         {
@@ -126,31 +134,46 @@ namespace DiGi.Harness.WebAPI.Classes
             }
 
             HarnessUser? harnessUser = await harnessHost.UserAsync(HttpContext, cancellationToken);
-            if (harnessUser is null || !harnessConfiguration.IsAllowed(harnessUser.Id))
+            if (harnessUser is null || (harnessHost is not IHarnessModelHost && !harnessConfiguration.IsAllowed(harnessUser.Id)))
             {
                 return Unauthorized();
             }
 
             string? providerName = (jsonObject?["Provider"] as JsonValue)?.TryGetValue(out string? providerName_Temp) == true ? providerName_Temp : null;
-            ProviderConfiguration? providerConfiguration = harnessConfiguration.ProviderConfiguration(providerName);
-            if (providerConfiguration?.Name is null)
+            string? displayName;
+            if (harnessHost is IHarnessModelHost harnessModelHost)
             {
-                return string.IsNullOrWhiteSpace(providerName) ? StatusCode(StatusCodes.Status503ServiceUnavailable) : BadRequest();
+                (IActionResult? actionResult, providerName, displayName) = await ModelHostProviderAsync(harnessModelHost, harnessUser, providerName, cancellationToken);
+                if (actionResult is not null)
+                {
+                    return actionResult;
+                }
+            }
+            else
+            {
+                ProviderConfiguration? providerConfiguration = harnessConfiguration.ProviderConfiguration(providerName);
+                if (providerConfiguration?.Name is null)
+                {
+                    return string.IsNullOrWhiteSpace(providerName) ? StatusCode(StatusCodes.Status503ServiceUnavailable) : BadRequest();
+                }
+
+                providerName = providerConfiguration.Name;
+                displayName = providerConfiguration.DisplayName ?? providerConfiguration.Name;
             }
 
             DateTimeOffset now = timeProvider.GetUtcNow();
             chatSessionStore.RemoveExpired(now);
 
-            ChatSession chatSession = new(Guid.NewGuid().ToString("N"), harnessUser.Id, new Conversation(providerConfiguration.Name, null), now);
+            ChatSession chatSession = new(Guid.NewGuid().ToString("N"), harnessUser.Id, new Conversation(providerName, null), now);
             chatSessionStore.Add(chatSession);
 
-            Serilog.Modify.Log("Harness: session {SessionId} created (Provider={Provider}).", chatSession.Id, providerConfiguration.Name);
+            Serilog.Modify.Log("Harness: session {SessionId} created (Provider={Provider}).", chatSession.Id, providerName ?? string.Empty);
 
             JsonObject jsonObject_Result = new()
             {
                 ["Id"] = chatSession.Id,
-                ["ProviderName"] = providerConfiguration.Name,
-                ["DisplayName"] = providerConfiguration.DisplayName ?? providerConfiguration.Name,
+                ["ProviderName"] = providerName,
+                ["DisplayName"] = displayName,
             };
 
             return Content(jsonObject_Result.ToJsonString(), "application/json");
@@ -176,7 +199,7 @@ namespace DiGi.Harness.WebAPI.Classes
             }
 
             HarnessUser? harnessUser = await harnessHost.UserAsync(HttpContext, cancellationToken);
-            if (harnessUser is null || !harnessConfiguration.IsAllowed(harnessUser.Id))
+            if (harnessUser is null || (harnessHost is not IHarnessModelHost && !harnessConfiguration.IsAllowed(harnessUser.Id)))
             {
                 return Unauthorized();
             }
@@ -210,7 +233,7 @@ namespace DiGi.Harness.WebAPI.Classes
             }
 
             HarnessUser? harnessUser = await harnessHost.UserAsync(HttpContext, cancellationToken);
-            if (harnessUser is null || !harnessConfiguration.IsAllowed(harnessUser.Id))
+            if (harnessUser is null || (harnessHost is not IHarnessModelHost && !harnessConfiguration.IsAllowed(harnessUser.Id)))
             {
                 return Unauthorized();
             }
@@ -241,7 +264,7 @@ namespace DiGi.Harness.WebAPI.Classes
             }
 
             HarnessUser? harnessUser = await harnessHost.UserAsync(HttpContext, cancellationToken);
-            if (harnessUser is null || !harnessConfiguration.IsAllowed(harnessUser.Id))
+            if (harnessUser is null || (harnessHost is not IHarnessModelHost && !harnessConfiguration.IsAllowed(harnessUser.Id)))
             {
                 return Unauthorized();
             }
@@ -292,13 +315,16 @@ namespace DiGi.Harness.WebAPI.Classes
         /// <param name="id">The session id.</param>
         /// <param name="jsonObject">The request body: <c>{"Text": "...", "ThinkingVisibility": "Full" | "Summary" | "None", "ClientTools": ["name" | {"name", ...}]}</c>; <c>ClientTools</c> is optional and only its names are read (<see cref="Query.ClientToolNames(System.Text.Json.Nodes.JsonNode?)"/>).</param>
         /// <param name="cancellationToken">The token that cancels the turn; ASP.NET signals it when the client disconnects.</param>
-        /// <returns>The event stream; before it starts: 400 for empty or too long text or an invalid <c>ClientTools</c> declaration, 401, 404 for an unknown session, 409 when a turn of the session is already running, 503 when the harness is disabled or the session's provider is no longer usable.</returns>
+        /// <returns>The event stream; before it starts: 400 for empty or too long text or an invalid <c>ClientTools</c> declaration, 401, 403 when the account may not use the assistant or this model, 404 for an unknown session, 409 when a turn of the session is already running or the own model cannot be used, 410 when the own model no longer exists, 429 at a limit, 503 when the harness is disabled, the session's provider is no longer usable or the account's access, limits or count could not be read.</returns>
         [HttpPost("sessions/{id}/messages", Name = $"{nameof(HarnessChatController)}_{nameof(MessageAsync)}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
+        [ProducesResponseType(StatusCodes.Status410Gone)]
+        [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
         [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
         public async Task<IActionResult> MessageAsync([FromRoute] string? id, [FromBody] JsonObject? jsonObject, CancellationToken cancellationToken = default)
         {
@@ -308,7 +334,7 @@ namespace DiGi.Harness.WebAPI.Classes
             }
 
             HarnessUser? harnessUser = await harnessHost.UserAsync(HttpContext, cancellationToken);
-            if (harnessUser is null || !harnessConfiguration.IsAllowed(harnessUser.Id))
+            if (harnessUser is null || (harnessHost is not IHarnessModelHost && !harnessConfiguration.IsAllowed(harnessUser.Id)))
             {
                 return Unauthorized();
             }
@@ -339,8 +365,9 @@ namespace DiGi.Harness.WebAPI.Classes
                 thinkingVisibility = thinkingVisibility_Parsed;
             }
 
-            ProviderConfiguration? providerConfiguration = harnessConfiguration.ProviderConfiguration(chatSession.Conversation.ProviderName);
-            if (providerConfiguration is null)
+            IHarnessModelHost? harnessModelHost = harnessHost as IHarnessModelHost;
+            ProviderConfiguration? providerConfiguration = harnessModelHost is null ? harnessConfiguration.ProviderConfiguration(chatSession.Conversation.ProviderName) : null;
+            if (harnessModelHost is null && providerConfiguration is null)
             {
                 return StatusCode(StatusCodes.Status503ServiceUnavailable);
             }
@@ -354,11 +381,24 @@ namespace DiGi.Harness.WebAPI.Classes
             {
                 chatSession.LastActivity = now;
 
-                IReadOnlyList<ITool> tools_Server = await harnessHost.ToolsAsync(HttpContext, harnessUser, cancellationToken);
+                bool isChatOnly = false;
+                Func<Usage, CancellationToken, Task<string?>>? func_Usage = null;
+                if (harnessModelHost is not null)
+                {
+                    // Inside the session's turn, so two messages of one chat are never checked and counted together.
+                    (IActionResult? actionResult, providerConfiguration, isChatOnly, func_Usage) = await MessagePermitAsync(harnessModelHost, harnessUser, chatSession.Conversation.ProviderName, cancellationToken);
+                    if (actionResult is not null || providerConfiguration is null)
+                    {
+                        return actionResult ?? StatusCode(StatusCodes.Status503ServiceUnavailable);
+                    }
+                }
+
+                // A model that cannot use tools is offered none.
+                IReadOnlyList<ITool> tools_Server = isChatOnly ? [] : await harnessHost.ToolsAsync(HttpContext, harnessUser, cancellationToken);
 
                 // A host without IHarnessClientToolHost gets no client tools. The definitions are the host's own; one the page did not declare, or whose name a server tool already has, is dropped.
                 List<ToolDefinition> toolDefinitions_Accepted = [];
-                if (names_Client.Count != 0 && harnessHost is IHarnessClientToolHost harnessClientToolHost)
+                if (!isChatOnly && names_Client.Count != 0 && harnessHost is IHarnessClientToolHost harnessClientToolHost)
                 {
                     HashSet<string> names_Declared = [.. names_Client];
                     HashSet<string> names = [.. tools_Server.Select(x => x?.ToolDefinition?.Name).OfType<string>()];
@@ -412,12 +452,12 @@ namespace DiGi.Harness.WebAPI.Classes
 
                 chatSession.Conversation.Add(new Message(Role.User, [new TextContent(text)]));
 
-                Serilog.Modify.Log("Harness: turn started (SessionId={SessionId}, Provider={Provider}, ThinkingVisibility={ThinkingVisibility}, ClientTools={ClientTools}).", chatSession.Id, providerConfiguration.Name ?? string.Empty, thinkingVisibility, toolDefinitions_Accepted.Count);
+                Serilog.Modify.Log("Harness: turn started (SessionId={SessionId}, Provider={Provider}, ThinkingVisibility={ThinkingVisibility}, ClientTools={ClientTools}).", chatSession.Id, providerConfiguration?.Name ?? string.Empty, thinkingVisibility, toolDefinitions_Accepted.Count);
 
                 try
                 {
                     HttpClient httpClient = httpClientFactory.CreateClient(Constants.Default.HttpClientName);
-                    await chatSession.Conversation.RunTurnAsync(httpClient, providerConfiguration, tools, runOptions, WriteAsync, cancellationToken: cancellationToken);
+                    await chatSession.Conversation.RunTurnAsync(httpClient, providerConfiguration, tools, runOptions, WriteAsync, func_Usage, cancellationToken);
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
@@ -516,7 +556,7 @@ namespace DiGi.Harness.WebAPI.Classes
             }
 
             HarnessUser? harnessUser = await harnessHost.UserAsync(HttpContext, cancellationToken);
-            if (harnessUser is null || !harnessConfiguration.IsAllowed(harnessUser.Id))
+            if (harnessUser is null || (harnessHost is not IHarnessModelHost && !harnessConfiguration.IsAllowed(harnessUser.Id)))
             {
                 return Unauthorized();
             }

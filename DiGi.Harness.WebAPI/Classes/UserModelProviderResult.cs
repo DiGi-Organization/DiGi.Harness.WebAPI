@@ -16,12 +16,14 @@ namespace DiGi.Harness.WebAPI.Classes
         /// <param name="statusCode">The HTTP status to answer with: 200, 401, 404, 409 or 503.</param>
         /// <param name="reason">A word for why the connection cannot be used, or null.</param>
         /// <param name="message">The same for a person, or null.</param>
-        public UserModelProviderResult(ProviderConfiguration? providerConfiguration, int statusCode, string? reason, string? message)
+        /// <param name="isChatOnly">Whether the connection cannot use tools.</param>
+        public UserModelProviderResult(ProviderConfiguration? providerConfiguration, int statusCode, string? reason, string? message, bool isChatOnly = false)
         {
             ProviderConfiguration = providerConfiguration;
             StatusCode = statusCode;
             Reason = reason;
             Message = message;
+            IsChatOnly = isChatOnly;
         }
 
         /// <summary>
@@ -43,5 +45,10 @@ namespace DiGi.Harness.WebAPI.Classes
         /// Gets why the connection cannot be used, for a person.
         /// </summary>
         public string? Message { get; }
+
+        /// <summary>
+        /// Gets a value indicating whether the connection's test showed that it cannot use tools.
+        /// </summary>
+        public bool IsChatOnly { get; }
     }
 }

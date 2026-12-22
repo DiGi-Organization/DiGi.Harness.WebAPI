@@ -18,7 +18,7 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 
 ## Create\.UserModelProviderResultAsync\(this HttpClient, Uri, HarnessUser, Guid, IEnumerable\<UserProvider\>, ModelKeySecrets, CancellationToken\) Method
 
-Opens one of a user's connections for one use: reads it and its sealed key from the user service, opens the key and builds the provider\.
+Opens one of a user's connections for one use: reads it and its sealed key from the user service, opens the key and builds the provider\. A key sealed with an older server secret is sealed again with the newest one\.
 
 Only a connection to a cloud service on the list of [userProviders](DiGi.Harness.WebAPI.md#DiGi.Harness.WebAPI.Create.UserModelProviderResultAsync(thisSystem.Net.Http.HttpClient,System.Uri,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Guid,System.Collections.Generic.IEnumerable_DiGi.Harness.Classes.UserProvider_,DiGi.Harness.Classes.ModelKeySecrets,System.Threading.CancellationToken).userProviders 'DiGi\.Harness\.WebAPI\.Create\.UserModelProviderResultAsync\(this System\.Net\.Http\.HttpClient, System\.Uri, DiGi\.Harness\.WebAPI\.Classes\.HarnessUser, System\.Guid, System\.Collections\.Generic\.IEnumerable\<DiGi\.Harness\.Classes\.UserProvider\>, DiGi\.Harness\.Classes\.ModelKeySecrets, System\.Threading\.CancellationToken\)\.userProviders') can be opened.
 
@@ -110,6 +110,63 @@ The session to add\.
 #### Returns
 [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')  
 True when the session was added\.
+
+<a name='DiGi.Harness.WebAPI.Modify.AddAssistantUsageAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,bool,long,long,System.Threading.CancellationToken)'></a>
+
+## Modify\.AddAssistantUsageAsync\(this HttpClient, Uri, string, bool, long, long, CancellationToken\) Method
+
+Adds to today's count of the account's use of the assistant\.
+
+```csharp
+public static System.Threading.Tasks.Task<DiGi.Harness.WebAPI.Classes.AssistantUsageCount?> AddAssistantUsageAsync(this System.Net.Http.HttpClient? httpClient, System.Uri? userWebAPIUri, string? token, bool ownModel, long messages, long tokens, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Modify.AddAssistantUsageAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,bool,long,long,System.Threading.CancellationToken).httpClient'></a>
+
+`httpClient` [System\.Net\.Http\.HttpClient](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclient 'System\.Net\.Http\.HttpClient')
+
+The client; it must not follow redirects\.
+
+<a name='DiGi.Harness.WebAPI.Modify.AddAssistantUsageAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,bool,long,long,System.Threading.CancellationToken).userWebAPIUri'></a>
+
+`userWebAPIUri` [System\.Uri](https://learn.microsoft.com/en-us/dotnet/api/system.uri 'System\.Uri')
+
+The base address of the user service\.
+
+<a name='DiGi.Harness.WebAPI.Modify.AddAssistantUsageAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,bool,long,long,System.Threading.CancellationToken).token'></a>
+
+`token` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The user's session token\.
+
+<a name='DiGi.Harness.WebAPI.Modify.AddAssistantUsageAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,bool,long,long,System.Threading.CancellationToken).ownModel'></a>
+
+`ownModel` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the use is of an own model\.
+
+<a name='DiGi.Harness.WebAPI.Modify.AddAssistantUsageAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,bool,long,long,System.Threading.CancellationToken).messages'></a>
+
+`messages` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The messages to add\.
+
+<a name='DiGi.Harness.WebAPI.Modify.AddAssistantUsageAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,bool,long,long,System.Threading.CancellationToken).tokens'></a>
+
+`tokens` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The tokens to add\.
+
+<a name='DiGi.Harness.WebAPI.Modify.AddAssistantUsageAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,bool,long,long,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[AssistantUsageCount](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.AssistantUsageCount 'DiGi\.Harness\.WebAPI\.Classes\.AssistantUsageCount')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+Today's totals after the addition, or null when it could not be counted\.
 
 <a name='DiGi.Harness.WebAPI.Modify.Answer(thisDiGi.Harness.WebAPI.Classes.ChatSession,DiGi.Harness.Classes.ToolResultContent)'></a>
 
@@ -243,6 +300,75 @@ The current time\.
 #### Returns
 [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')  
 The number of sessions removed\.
+
+<a name='DiGi.Harness.WebAPI.Modify.RenewModelKeyAsync(thisSystem.Net.Http.HttpClient,System.Uri,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Guid,DiGi.Harness.Classes.ModelKeySecrets,int,string,string,System.Threading.CancellationToken)'></a>
+
+## Modify\.RenewModelKeyAsync\(this HttpClient, Uri, HarnessUser, Guid, ModelKeySecrets, int, string, string, CancellationToken\) Method
+
+Seals a key that was stored with an older server secret again with the newest one and sends it to the user service\. A failure is logged and changes nothing: the old secret still opens the key\.
+
+```csharp
+public static System.Threading.Tasks.Task<bool> RenewModelKeyAsync(this System.Net.Http.HttpClient? httpClient, System.Uri? userWebAPIUri, DiGi.Harness.WebAPI.Classes.HarnessUser? harnessUser, System.Guid id, DiGi.Harness.Classes.ModelKeySecrets? modelKeySecrets, int version, string? service, string? key, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Modify.RenewModelKeyAsync(thisSystem.Net.Http.HttpClient,System.Uri,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Guid,DiGi.Harness.Classes.ModelKeySecrets,int,string,string,System.Threading.CancellationToken).httpClient'></a>
+
+`httpClient` [System\.Net\.Http\.HttpClient](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclient 'System\.Net\.Http\.HttpClient')
+
+The client; it must not follow redirects\.
+
+<a name='DiGi.Harness.WebAPI.Modify.RenewModelKeyAsync(thisSystem.Net.Http.HttpClient,System.Uri,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Guid,DiGi.Harness.Classes.ModelKeySecrets,int,string,string,System.Threading.CancellationToken).userWebAPIUri'></a>
+
+`userWebAPIUri` [System\.Uri](https://learn.microsoft.com/en-us/dotnet/api/system.uri 'System\.Uri')
+
+The base address of the user service\.
+
+<a name='DiGi.Harness.WebAPI.Modify.RenewModelKeyAsync(thisSystem.Net.Http.HttpClient,System.Uri,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Guid,DiGi.Harness.Classes.ModelKeySecrets,int,string,string,System.Threading.CancellationToken).harnessUser'></a>
+
+`harnessUser` [HarnessUser](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.HarnessUser 'DiGi\.Harness\.WebAPI\.Classes\.HarnessUser')
+
+The signed\-in user\.
+
+<a name='DiGi.Harness.WebAPI.Modify.RenewModelKeyAsync(thisSystem.Net.Http.HttpClient,System.Uri,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Guid,DiGi.Harness.Classes.ModelKeySecrets,int,string,string,System.Threading.CancellationToken).id'></a>
+
+`id` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The connection\.
+
+<a name='DiGi.Harness.WebAPI.Modify.RenewModelKeyAsync(thisSystem.Net.Http.HttpClient,System.Uri,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Guid,DiGi.Harness.Classes.ModelKeySecrets,int,string,string,System.Threading.CancellationToken).modelKeySecrets'></a>
+
+`modelKeySecrets` [DiGi\.Harness\.Classes\.ModelKeySecrets](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.modelkeysecrets 'DiGi\.Harness\.Classes\.ModelKeySecrets')
+
+The server secrets\.
+
+<a name='DiGi.Harness.WebAPI.Modify.RenewModelKeyAsync(thisSystem.Net.Http.HttpClient,System.Uri,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Guid,DiGi.Harness.Classes.ModelKeySecrets,int,string,string,System.Threading.CancellationToken).version'></a>
+
+`version` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The number of the secret the stored key was sealed with\.
+
+<a name='DiGi.Harness.WebAPI.Modify.RenewModelKeyAsync(thisSystem.Net.Http.HttpClient,System.Uri,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Guid,DiGi.Harness.Classes.ModelKeySecrets,int,string,string,System.Threading.CancellationToken).service'></a>
+
+`service` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The connection's service\.
+
+<a name='DiGi.Harness.WebAPI.Modify.RenewModelKeyAsync(thisSystem.Net.Http.HttpClient,System.Uri,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Guid,DiGi.Harness.Classes.ModelKeySecrets,int,string,string,System.Threading.CancellationToken).key'></a>
+
+`key` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The opened key\.
+
+<a name='DiGi.Harness.WebAPI.Modify.RenewModelKeyAsync(thisSystem.Net.Http.HttpClient,System.Uri,DiGi.Harness.WebAPI.Classes.HarnessUser,System.Guid,DiGi.Harness.Classes.ModelKeySecrets,int,string,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+True when the key was sealed again and stored\.
 
 <a name='DiGi.Harness.WebAPI.Modify.SendUserWebAPIAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Net.Http.HttpMethod,string,System.Text.Json.Nodes.JsonNode,System.Threading.CancellationToken)'></a>
 
@@ -394,6 +520,84 @@ public static class Query
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → Query
 ### Methods
 
+<a name='DiGi.Harness.WebAPI.Query.AssistantAccessAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Threading.CancellationToken)'></a>
+
+## Query\.AssistantAccessAsync\(this HttpClient, Uri, string, CancellationToken\) Method
+
+Asks the user service what the operator lets the account do with the assistant\.
+
+```csharp
+public static System.Threading.Tasks.Task<System.Nullable<DiGi.Harness.WebAPI.Enums.AssistantAccess>> AssistantAccessAsync(this System.Net.Http.HttpClient? httpClient, System.Uri? userWebAPIUri, string? token, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Query.AssistantAccessAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Threading.CancellationToken).httpClient'></a>
+
+`httpClient` [System\.Net\.Http\.HttpClient](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclient 'System\.Net\.Http\.HttpClient')
+
+The client; it must not follow redirects\.
+
+<a name='DiGi.Harness.WebAPI.Query.AssistantAccessAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Threading.CancellationToken).userWebAPIUri'></a>
+
+`userWebAPIUri` [System\.Uri](https://learn.microsoft.com/en-us/dotnet/api/system.uri 'System\.Uri')
+
+The base address of the user service\.
+
+<a name='DiGi.Harness.WebAPI.Query.AssistantAccessAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Threading.CancellationToken).token'></a>
+
+`token` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The user's session token\.
+
+<a name='DiGi.Harness.WebAPI.Query.AssistantAccessAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[AssistantAccess](DiGi.Harness.WebAPI.Enums.md#DiGi.Harness.WebAPI.Enums.AssistantAccess 'DiGi\.Harness\.WebAPI\.Enums\.AssistantAccess')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The setting, [Undefined](DiGi.Harness.WebAPI.Enums.md#DiGi.Harness.WebAPI.Enums.AssistantAccess.Undefined 'DiGi\.Harness\.WebAPI\.Enums\.AssistantAccess\.Undefined') for a number that is not known, or null when it could not be read\. Everything but the two values that open a model refuses the chat\.
+
+<a name='DiGi.Harness.WebAPI.Query.AssistantLimitsAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Threading.CancellationToken)'></a>
+
+## Query\.AssistantLimitsAsync\(this HttpClient, Uri, string, CancellationToken\) Method
+
+Reads the account's limits of the assistant and today's use\. The user service has already applied the user's own lower value\.
+
+```csharp
+public static System.Threading.Tasks.Task<DiGi.Harness.WebAPI.Classes.AssistantLimits?> AssistantLimitsAsync(this System.Net.Http.HttpClient? httpClient, System.Uri? userWebAPIUri, string? token, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Query.AssistantLimitsAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Threading.CancellationToken).httpClient'></a>
+
+`httpClient` [System\.Net\.Http\.HttpClient](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclient 'System\.Net\.Http\.HttpClient')
+
+The client; it must not follow redirects\.
+
+<a name='DiGi.Harness.WebAPI.Query.AssistantLimitsAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Threading.CancellationToken).userWebAPIUri'></a>
+
+`userWebAPIUri` [System\.Uri](https://learn.microsoft.com/en-us/dotnet/api/system.uri 'System\.Uri')
+
+The base address of the user service\.
+
+<a name='DiGi.Harness.WebAPI.Query.AssistantLimitsAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Threading.CancellationToken).token'></a>
+
+`token` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The user's session token\.
+
+<a name='DiGi.Harness.WebAPI.Query.AssistantLimitsAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[AssistantLimits](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.AssistantLimits 'DiGi\.Harness\.WebAPI\.Classes\.AssistantLimits')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The limits, or null when any of the four limits or either count is missing: an unreadable value refuses, it never defaults\.
+
 <a name='DiGi.Harness.WebAPI.Query.ChatSession(thisDiGi.Harness.WebAPI.Classes.ChatSessionStore,string,string,System.DateTimeOffset)'></a>
 
 ## Query\.ChatSession\(this ChatSessionStore, string, string, DateTimeOffset\) Method
@@ -502,6 +706,51 @@ The token that cancels the request\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 True when the password was entered within [DiGi\.WebAPI\.Constants\.Session\.FreshMinutes](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.session.freshminutes 'DiGi\.WebAPI\.Constants\.Session\.FreshMinutes'), false when it was not, and null when the session could not be read\.
+
+<a name='DiGi.Harness.WebAPI.Query.OwnModelsAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Collections.Generic.IEnumerable_DiGi.Harness.Classes.UserProvider_,System.Threading.CancellationToken)'></a>
+
+## Query\.OwnModelsAsync\(this HttpClient, Uri, string, IEnumerable\<UserProvider\>, CancellationToken\) Method
+
+Reads the connections of a user that the chat can offer: models at a cloud service on the list\. A model on a computer, a service no longer offered and a model name with control characters or over [DiGi\.Harness\.Constants\.Default\.MaxModelNameCharacters](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.constants.default.maxmodelnamecharacters 'DiGi\.Harness\.Constants\.Default\.MaxModelNameCharacters') characters are left out\.
+
+```csharp
+public static System.Threading.Tasks.Task<System.Collections.Generic.List<DiGi.Harness.WebAPI.Classes.OwnModel>?> OwnModelsAsync(this System.Net.Http.HttpClient? httpClient, System.Uri? userWebAPIUri, string? token, System.Collections.Generic.IEnumerable<DiGi.Harness.Classes.UserProvider>? userProviders, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Query.OwnModelsAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Collections.Generic.IEnumerable_DiGi.Harness.Classes.UserProvider_,System.Threading.CancellationToken).httpClient'></a>
+
+`httpClient` [System\.Net\.Http\.HttpClient](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.httpclient 'System\.Net\.Http\.HttpClient')
+
+The client; it must not follow redirects\.
+
+<a name='DiGi.Harness.WebAPI.Query.OwnModelsAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Collections.Generic.IEnumerable_DiGi.Harness.Classes.UserProvider_,System.Threading.CancellationToken).userWebAPIUri'></a>
+
+`userWebAPIUri` [System\.Uri](https://learn.microsoft.com/en-us/dotnet/api/system.uri 'System\.Uri')
+
+The base address of the user service\.
+
+<a name='DiGi.Harness.WebAPI.Query.OwnModelsAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Collections.Generic.IEnumerable_DiGi.Harness.Classes.UserProvider_,System.Threading.CancellationToken).token'></a>
+
+`token` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The user's session token\.
+
+<a name='DiGi.Harness.WebAPI.Query.OwnModelsAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Collections.Generic.IEnumerable_DiGi.Harness.Classes.UserProvider_,System.Threading.CancellationToken).userProviders'></a>
+
+`userProviders` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[DiGi\.Harness\.Classes\.UserProvider](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.userprovider 'DiGi\.Harness\.Classes\.UserProvider')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The services a user may connect\.
+
+<a name='DiGi.Harness.WebAPI.Query.OwnModelsAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Collections.Generic.IEnumerable_DiGi.Harness.Classes.UserProvider_,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the request\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[OwnModel](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.OwnModel 'DiGi\.Harness\.WebAPI\.Classes\.OwnModel')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+The connections, or null when the list could not be read\.
 
 <a name='DiGi.Harness.WebAPI.Query.Transcript(thisDiGi.Harness.Classes.Conversation,DiGi.Harness.Enums.ThinkingVisibility)'></a>
 

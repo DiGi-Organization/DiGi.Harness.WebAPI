@@ -3,6 +3,71 @@
 ## DiGi\.Harness\.WebAPI\.Constants Namespace
 ### Classes
 
+<a name='DiGi.Harness.WebAPI.Constants.AssistantSettingKey'></a>
+
+## AssistantSettingKey Class
+
+The keys of the assistant's limits in the settings of the user service\.
+
+```csharp
+public static class AssistantSettingKey
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → AssistantSettingKey
+### Fields
+
+<a name='DiGi.Harness.WebAPI.Constants.AssistantSettingKey.MessagesPerDay'></a>
+
+## AssistantSettingKey\.MessagesPerDay Field
+
+Messages per day with the operator's models\.
+
+```csharp
+public const string MessagesPerDay = "assistant.messagesPerDay";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Harness.WebAPI.Constants.AssistantSettingKey.MessagesPerHour'></a>
+
+## AssistantSettingKey\.MessagesPerHour Field
+
+Messages per hour, whichever model answers\.
+
+```csharp
+public const string MessagesPerHour = "assistant.messagesPerHour";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Harness.WebAPI.Constants.AssistantSettingKey.OwnMessagesPerDay'></a>
+
+## AssistantSettingKey\.OwnMessagesPerDay Field
+
+Messages per day with the user's own models\.
+
+```csharp
+public const string OwnMessagesPerDay = "assistant.ownMessagesPerDay";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Harness.WebAPI.Constants.AssistantSettingKey.TokensPerDay'></a>
+
+## AssistantSettingKey\.TokensPerDay Field
+
+Tokens per day with the operator's models\.
+
+```csharp
+public const string TokensPerDay = "assistant.tokensPerDay";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Harness.WebAPI.Constants.Default'></a>
 
 ## Default Class
@@ -55,6 +120,19 @@ public const int KeepAliveSeconds = 15;
 #### Field Value
 [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
+<a name='DiGi.Harness.WebAPI.Constants.Default.KeyHintCharacters'></a>
+
+## Default\.KeyHintCharacters Field
+
+The last characters of a key that are kept readable beside the sealed key, as the settings card does\.
+
+```csharp
+public const int KeyHintCharacters = 4;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
 <a name='DiGi.Harness.WebAPI.Constants.Default.MaxClientToolNameCharacters'></a>
 
 ## Default\.MaxClientToolNameCharacters Field
@@ -102,6 +180,19 @@ The maximum length of one user message, in characters\.
 
 ```csharp
 public const int MaxMessageCharacters = 8000;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Harness.WebAPI.Constants.Default.MaxOwnModelNameCharacters'></a>
+
+## Default\.MaxOwnModelNameCharacters Field
+
+The most characters of a connection's name the chat shows\.
+
+```csharp
+public const int MaxOwnModelNameCharacters = 60;
 ```
 
 #### Field Value

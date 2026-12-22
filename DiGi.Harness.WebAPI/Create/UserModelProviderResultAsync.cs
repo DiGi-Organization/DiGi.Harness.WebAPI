@@ -14,7 +14,7 @@ namespace DiGi.Harness.WebAPI
     public static partial class Create
     {
         /// <summary>
-        /// Opens one of a user's connections for one use: reads it and its sealed key from the user service, opens the key and builds the provider.
+        /// Opens one of a user's connections for one use: reads it and its sealed key from the user service, opens the key and builds the provider. A key sealed with an older server secret is sealed again with the newest one.
         /// <para>Only a connection to a cloud service on the list of <paramref name="userProviders"/> can be opened.</para>
         /// </summary>
         /// <param name="httpClient">The client; it must not follow redirects.</param>
@@ -82,10 +82,15 @@ namespace DiGi.Harness.WebAPI
                 return new UserModelProviderResult(null, StatusCodes.Status409Conflict, "KeyUnreadable", "The stored key cannot be read. Enter it again.");
             }
 
+            await httpClient.RenewModelKeyAsync(userWebAPIUri, harnessUser, id, modelKeySecrets, version, service, key, cancellationToken).ConfigureAwait(false);
+
+            // UserModelTestResult.ChatOnly
+            bool isChatOnly = (jsonObject_Model["TestResult"] as JsonValue)?.TryGetValue(out int testResult) == true && testResult == 2;
+
             ProviderConfiguration? providerConfiguration = userProvider.ProviderConfiguration(string.Concat(Constants.Default.OwnModelPrefix, id.ToString("D")), (jsonObject_Model["Model"] as JsonValue)?.ToString(), key);
             return providerConfiguration is null
                 ? new UserModelProviderResult(null, StatusCodes.Status409Conflict, "ServiceRemoved", "This connection cannot be used. Remove it and add it again.")
-                : new UserModelProviderResult(providerConfiguration, StatusCodes.Status200OK, null, null);
+                : new UserModelProviderResult(providerConfiguration, StatusCodes.Status200OK, null, null, isChatOnly);
         }
     }
 }

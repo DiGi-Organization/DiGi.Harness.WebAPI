@@ -196,11 +196,14 @@ public interface IHarnessWebAPIObject : DiGi.Core.Interfaces.IObject
 ```
 
 Derived  
+↳ [AssistantLimits](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.AssistantLimits 'DiGi\.Harness\.WebAPI\.Classes\.AssistantLimits')  
+↳ [AssistantUsageCount](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.AssistantUsageCount 'DiGi\.Harness\.WebAPI\.Classes\.AssistantUsageCount')  
 ↳ [ChatSession](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSession 'DiGi\.Harness\.WebAPI\.Classes\.ChatSession')  
 ↳ [ChatSessionStore](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSessionStore 'DiGi\.Harness\.WebAPI\.Classes\.ChatSessionStore')  
 ↳ [ClientTool](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientTool 'DiGi\.Harness\.WebAPI\.Classes\.ClientTool')  
 ↳ [ClientToolCallEvent](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientToolCallEvent 'DiGi\.Harness\.WebAPI\.Classes\.ClientToolCallEvent')  
 ↳ [HarnessUser](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.HarnessUser 'DiGi\.Harness\.WebAPI\.Classes\.HarnessUser')  
+↳ [OwnModel](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.OwnModel 'DiGi\.Harness\.WebAPI\.Classes\.OwnModel')  
 ↳ [RequestLimitStore](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.RequestLimitStore 'DiGi\.Harness\.WebAPI\.Classes\.RequestLimitStore')  
 ↳ [UserModelProviderResult](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.UserModelProviderResult 'DiGi\.Harness\.WebAPI\.Classes\.UserModelProviderResult')  
 ↳ [UserWebAPIResult](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.UserWebAPIResult 'DiGi\.Harness\.WebAPI\.Classes\.UserWebAPIResult')  

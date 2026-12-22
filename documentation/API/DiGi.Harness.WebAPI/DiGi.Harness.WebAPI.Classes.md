@@ -3,6 +3,212 @@
 ## DiGi\.Harness\.WebAPI\.Classes Namespace
 ### Classes
 
+<a name='DiGi.Harness.WebAPI.Classes.AssistantLimits'></a>
+
+## AssistantLimits Class
+
+An account's limits of the assistant as they hold now, and what of them is used today\. A day is a day in UTC\.
+
+```csharp
+public class AssistantLimits : DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject, DiGi.Core.Interfaces.IObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → AssistantLimits
+
+Implements [IHarnessWebAPIObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPIObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject')
+### Constructors
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantLimits.AssistantLimits(long,long,long,long,DiGi.Harness.WebAPI.Classes.AssistantUsageCount,DiGi.Harness.WebAPI.Classes.AssistantUsageCount)'></a>
+
+## AssistantLimits\(long, long, long, long, AssistantUsageCount, AssistantUsageCount\) Constructor
+
+Initializes a new instance of the [AssistantLimits](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.AssistantLimits 'DiGi\.Harness\.WebAPI\.Classes\.AssistantLimits') class\.
+
+```csharp
+public AssistantLimits(long messagesPerHour, long messagesPerDay, long tokensPerDay, long ownMessagesPerDay, DiGi.Harness.WebAPI.Classes.AssistantUsageCount assistantUsageCount, DiGi.Harness.WebAPI.Classes.AssistantUsageCount assistantUsageCount_Own);
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantLimits.AssistantLimits(long,long,long,long,DiGi.Harness.WebAPI.Classes.AssistantUsageCount,DiGi.Harness.WebAPI.Classes.AssistantUsageCount).messagesPerHour'></a>
+
+`messagesPerHour` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+Messages per hour, whichever model answers\.
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantLimits.AssistantLimits(long,long,long,long,DiGi.Harness.WebAPI.Classes.AssistantUsageCount,DiGi.Harness.WebAPI.Classes.AssistantUsageCount).messagesPerDay'></a>
+
+`messagesPerDay` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+Messages per day with the operator's models\.
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantLimits.AssistantLimits(long,long,long,long,DiGi.Harness.WebAPI.Classes.AssistantUsageCount,DiGi.Harness.WebAPI.Classes.AssistantUsageCount).tokensPerDay'></a>
+
+`tokensPerDay` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+Tokens per day with the operator's models\.
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantLimits.AssistantLimits(long,long,long,long,DiGi.Harness.WebAPI.Classes.AssistantUsageCount,DiGi.Harness.WebAPI.Classes.AssistantUsageCount).ownMessagesPerDay'></a>
+
+`ownMessagesPerDay` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+Messages per day with own models\.
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantLimits.AssistantLimits(long,long,long,long,DiGi.Harness.WebAPI.Classes.AssistantUsageCount,DiGi.Harness.WebAPI.Classes.AssistantUsageCount).assistantUsageCount'></a>
+
+`assistantUsageCount` [AssistantUsageCount](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.AssistantUsageCount 'DiGi\.Harness\.WebAPI\.Classes\.AssistantUsageCount')
+
+What the operator's models have used today\.
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantLimits.AssistantLimits(long,long,long,long,DiGi.Harness.WebAPI.Classes.AssistantUsageCount,DiGi.Harness.WebAPI.Classes.AssistantUsageCount).assistantUsageCount_Own'></a>
+
+`assistantUsageCount_Own` [AssistantUsageCount](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.AssistantUsageCount 'DiGi\.Harness\.WebAPI\.Classes\.AssistantUsageCount')
+
+What own models have used today\.
+### Properties
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantLimits.AssistantUsageCount'></a>
+
+## AssistantLimits\.AssistantUsageCount Property
+
+Gets what the operator's models have used today\.
+
+```csharp
+public DiGi.Harness.WebAPI.Classes.AssistantUsageCount AssistantUsageCount { get; }
+```
+
+#### Property Value
+[AssistantUsageCount](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.AssistantUsageCount 'DiGi\.Harness\.WebAPI\.Classes\.AssistantUsageCount')
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantLimits.AssistantUsageCount_Own'></a>
+
+## AssistantLimits\.AssistantUsageCount\_Own Property
+
+Gets what own models have used today\.
+
+```csharp
+public DiGi.Harness.WebAPI.Classes.AssistantUsageCount AssistantUsageCount_Own { get; }
+```
+
+#### Property Value
+[AssistantUsageCount](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.AssistantUsageCount 'DiGi\.Harness\.WebAPI\.Classes\.AssistantUsageCount')
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantLimits.MessagesPerDay'></a>
+
+## AssistantLimits\.MessagesPerDay Property
+
+Gets the messages per day with the operator's models\.
+
+```csharp
+public long MessagesPerDay { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantLimits.MessagesPerHour'></a>
+
+## AssistantLimits\.MessagesPerHour Property
+
+Gets the messages per hour, whichever model answers\.
+
+```csharp
+public long MessagesPerHour { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantLimits.OwnMessagesPerDay'></a>
+
+## AssistantLimits\.OwnMessagesPerDay Property
+
+Gets the messages per day with own models\.
+
+```csharp
+public long OwnMessagesPerDay { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantLimits.TokensPerDay'></a>
+
+## AssistantLimits\.TokensPerDay Property
+
+Gets the tokens per day with the operator's models\.
+
+```csharp
+public long TokensPerDay { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantUsageCount'></a>
+
+## AssistantUsageCount Class
+
+Today's messages and tokens of one account with one kind of model\.
+
+```csharp
+public class AssistantUsageCount : DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject, DiGi.Core.Interfaces.IObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → AssistantUsageCount
+
+Implements [IHarnessWebAPIObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPIObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject')
+### Constructors
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantUsageCount.AssistantUsageCount(long,long)'></a>
+
+## AssistantUsageCount\(long, long\) Constructor
+
+Initializes a new instance of the [AssistantUsageCount](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.AssistantUsageCount 'DiGi\.Harness\.WebAPI\.Classes\.AssistantUsageCount') class\.
+
+```csharp
+public AssistantUsageCount(long messages, long tokens);
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantUsageCount.AssistantUsageCount(long,long).messages'></a>
+
+`messages` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The messages counted today\.
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantUsageCount.AssistantUsageCount(long,long).tokens'></a>
+
+`tokens` [System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+The tokens counted today\.
+### Properties
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantUsageCount.Messages'></a>
+
+## AssistantUsageCount\.Messages Property
+
+Gets the messages counted today\.
+
+```csharp
+public long Messages { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
+<a name='DiGi.Harness.WebAPI.Classes.AssistantUsageCount.Tokens'></a>
+
+## AssistantUsageCount\.Tokens Property
+
+Gets the tokens counted today\.
+
+```csharp
+public long Tokens { get; }
+```
+
+#### Property Value
+[System\.Int64](https://learn.microsoft.com/en-us/dotnet/api/system.int64 'System\.Int64')
+
 <a name='DiGi.Harness.WebAPI.Classes.ChatSession'></a>
 
 ## ChatSession Class
@@ -557,11 +763,13 @@ public string? ToolUseId { get; }
 
 The chat endpoints of the harness \(`harness/harnesschat`\): configuration, sessions, and one streamed turn per message\.
 
-Every endpoint needs a signed-in user (resolved by the host's [IHarnessHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessHost')) allowed by the configuration, and answers 401 otherwise; `configuration` instead answers `Enabled: false` so a client can hide its chat button. A disabled harness or an unusable provider answers 503. Once a message stream has started its status cannot change, so later failures arrive as [DiGi\.Harness\.Classes\.ErrorEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.errorevent 'DiGi\.Harness\.Classes\.ErrorEvent')s followed by [DiGi\.Harness\.Classes\.TurnCompletedEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.turncompletedevent 'DiGi\.Harness\.Classes\.TurnCompletedEvent').
+Every endpoint needs a signed-in user (resolved by the host's [IHarnessHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessHost')) and answers 401 otherwise; `configuration` instead answers `Enabled: false` so a client can hide its chat button. On a host without [IHarnessModelHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessModelHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessModelHost') the user must also be allowed by the configuration. A disabled harness or an unusable provider answers 503. Once a message stream has started its status cannot change, so later failures arrive as [DiGi\.Harness\.Classes\.ErrorEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.errorevent 'DiGi\.Harness\.Classes\.ErrorEvent')s followed by [DiGi\.Harness\.Classes\.TurnCompletedEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.turncompletedevent 'DiGi\.Harness\.Classes\.TurnCompletedEvent').
 
 <b>Client tools.</b> A page may declare, by name, tools that run in the browser with each message (`ClientTools`). When the host implements [IHarnessClientToolHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessClientToolHost'), it supplies its own definitions of the names it allows, and they are offered to the model as [ClientTool](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientTool 'DiGi\.Harness\.WebAPI\.Classes\.ClientTool')s: a call streams [ClientToolCallEvent](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientToolCallEvent 'DiGi\.Harness\.WebAPI\.Classes\.ClientToolCallEvent') and waits for the page's answer to `sessions/{id}/toolresults`, which never takes the session's turn lock.
 
-<b>Own models.</b> When the host implements [IHarnessModelHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessModelHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessModelHost'), `services`, `models/available` and `models/{id}/test` serve the users' own connections. They take a signed-in user whatever the configuration allows the chat, since they spend only the user's money.
+<b>Own models.</b> When the host implements [IHarnessModelHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessModelHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessModelHost'), `services`, `models/available` and `models/{id}/test` serve the users' own connections. They take a signed-in user whatever the account's access to the chat, since they spend only the user's money.
+
+<b>Who may chat, and how much.</b> On such a host the list of allowed users is not read. `configuration`, `sessions` and each message ask the user service for the account's access; DiGi's models need the access to all models. Each message also reads the account's limits, is counted before the first model call and has its tokens counted after each call; whatever cannot be read or counted refuses. A refusal answers `{ "Reason", "Message" }`. A session with a model `own:<id>` holds that id, never a key: the connection is opened for one turn, and no other model ever answers in its place.
 
 ```csharp
 public class HarnessChatController : DiGi.WebAPI.Classes.WebAPIController
@@ -649,7 +857,7 @@ The token that cancels the operation\.
 
 ## HarnessChatController\.ConfigurationAsync\(CancellationToken\) Method
 
-Returns whether the chat is available to the signed\-in user, the selectable providers \(name, display name and model; never a URI or key\) and the thinking visibility options\.
+Returns whether the chat is available to the signed\-in user, the selectable providers \(name, display name and model, an own model also its service and whether it is chat only; never a URI or key\) and the thinking visibility options\.
 
 ```csharp
 public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> ConfigurationAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
@@ -691,7 +899,7 @@ The token that cancels the request\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-200 with `{"Id", "ProviderName", "DisplayName"}`; 400 for an unknown provider; 401; 503 when the harness is disabled or has no usable provider\.
+200 with `{"Id", "ProviderName", "DisplayName"}`; 400 for an unknown provider; 401; 403 when the account may not use the assistant or this model; 410 for an own model that no longer exists; 503 when the harness is disabled, has no usable provider or the user service did not answer\.
 
 <a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.DeleteSessionAsync(string,System.Threading.CancellationToken)'></a>
 
@@ -790,7 +998,7 @@ The token that cancels the turn; ASP\.NET signals it when the client disconnects
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-The event stream; before it starts: 400 for empty or too long text or an invalid `ClientTools` declaration, 401, 404 for an unknown session, 409 when a turn of the session is already running, 503 when the harness is disabled or the session's provider is no longer usable\.
+The event stream; before it starts: 400 for empty or too long text or an invalid `ClientTools` declaration, 401, 403 when the account may not use the assistant or this model, 404 for an unknown session, 409 when a turn of the session is already running or the own model cannot be used, 410 when the own model no longer exists, 429 at a limit, 503 when the harness is disabled, the session's provider is no longer usable or the account's access, limits or count could not be read\.
 
 <a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.ServicesAsync(System.Threading.CancellationToken)'></a>
 
@@ -992,6 +1200,147 @@ public string Id { get; }
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel'></a>
+
+## OwnModel Class
+
+One of a user's connections that the chat can offer: a model at a cloud service that is on the list\. It holds no key\.
+
+```csharp
+public class OwnModel : DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject, DiGi.Core.Interfaces.IObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → OwnModel
+
+Implements [IHarnessWebAPIObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPIObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject')
+### Constructors
+
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,DiGi.Harness.Classes.UserProvider,bool,bool)'></a>
+
+## OwnModel\(Guid, string, string, UserProvider, bool, bool\) Constructor
+
+Initializes a new instance of the [OwnModel](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.OwnModel 'DiGi\.Harness\.WebAPI\.Classes\.OwnModel') class\.
+
+```csharp
+public OwnModel(System.Guid id, string name, string model, DiGi.Harness.Classes.UserProvider userProvider, bool isDefault, bool isChatOnly);
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,DiGi.Harness.Classes.UserProvider,bool,bool).id'></a>
+
+`id` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The connection\.
+
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,DiGi.Harness.Classes.UserProvider,bool,bool).name'></a>
+
+`name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The name the user gave it\.
+
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,DiGi.Harness.Classes.UserProvider,bool,bool).model'></a>
+
+`model` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The model's name at the service\.
+
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,DiGi.Harness.Classes.UserProvider,bool,bool).userProvider'></a>
+
+`userProvider` [DiGi\.Harness\.Classes\.UserProvider](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.userprovider 'DiGi\.Harness\.Classes\.UserProvider')
+
+The service\.
+
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,DiGi.Harness.Classes.UserProvider,bool,bool).isDefault'></a>
+
+`isDefault` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether it is the account's default model\.
+
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,DiGi.Harness.Classes.UserProvider,bool,bool).isChatOnly'></a>
+
+`isChatOnly` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether its test showed that it cannot use tools\.
+### Properties
+
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.Id'></a>
+
+## OwnModel\.Id Property
+
+Gets the connection\.
+
+```csharp
+public System.Guid Id { get; }
+```
+
+#### Property Value
+[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.IsChatOnly'></a>
+
+## OwnModel\.IsChatOnly Property
+
+Gets a value indicating whether its test showed that it cannot use tools\.
+
+```csharp
+public bool IsChatOnly { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.IsDefault'></a>
+
+## OwnModel\.IsDefault Property
+
+Gets a value indicating whether it is the account's default model\.
+
+```csharp
+public bool IsDefault { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.Model'></a>
+
+## OwnModel\.Model Property
+
+Gets the model's name at the service\.
+
+```csharp
+public string Model { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.Name'></a>
+
+## OwnModel\.Name Property
+
+Gets the name the user gave the connection\.
+
+```csharp
+public string Name { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.UserProvider'></a>
+
+## OwnModel\.UserProvider Property
+
+Gets the service\.
+
+```csharp
+public DiGi.Harness.Classes.UserProvider UserProvider { get; }
+```
+
+#### Property Value
+[DiGi\.Harness\.Classes\.UserProvider](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.userprovider 'DiGi\.Harness\.Classes\.UserProvider')
+
 <a name='DiGi.Harness.WebAPI.Classes.RequestLimitStore'></a>
 
 ## RequestLimitStore Class
@@ -1037,41 +1386,60 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 Implements [IHarnessWebAPIObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPIObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject'), [DiGi\.Core\.Interfaces\.IResult](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iresult 'DiGi\.Core\.Interfaces\.IResult')
 ### Constructors
 
-<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration,int,string,string)'></a>
+<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration,int,string,string,bool)'></a>
 
-## UserModelProviderResult\(ProviderConfiguration, int, string, string\) Constructor
+## UserModelProviderResult\(ProviderConfiguration, int, string, string, bool\) Constructor
 
 Initializes a new instance of the [UserModelProviderResult](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.UserModelProviderResult 'DiGi\.Harness\.WebAPI\.Classes\.UserModelProviderResult') class\.
 
 ```csharp
-public UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration? providerConfiguration, int statusCode, string? reason, string? message);
+public UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration? providerConfiguration, int statusCode, string? reason, string? message, bool isChatOnly=false);
 ```
 #### Parameters
 
-<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration,int,string,string).providerConfiguration'></a>
+<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration,int,string,string,bool).providerConfiguration'></a>
 
 `providerConfiguration` [DiGi\.Harness\.Classes\.ProviderConfiguration](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.providerconfiguration 'DiGi\.Harness\.Classes\.ProviderConfiguration')
 
 The provider, or null when the connection cannot be used\.
 
-<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration,int,string,string).statusCode'></a>
+<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration,int,string,string,bool).statusCode'></a>
 
 `statusCode` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
 The HTTP status to answer with: 200, 401, 404, 409 or 503\.
 
-<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration,int,string,string).reason'></a>
+<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration,int,string,string,bool).reason'></a>
 
 `reason` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 A word for why the connection cannot be used, or null\.
 
-<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration,int,string,string).message'></a>
+<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration,int,string,string,bool).message'></a>
 
 `message` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The same for a person, or null\.
+
+<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration,int,string,string,bool).isChatOnly'></a>
+
+`isChatOnly` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
+
+Whether the connection cannot use tools\.
 ### Properties
+
+<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.IsChatOnly'></a>
+
+## UserModelProviderResult\.IsChatOnly Property
+
+Gets a value indicating whether the connection's test showed that it cannot use tools\.
+
+```csharp
+public bool IsChatOnly { get; }
+```
+
+#### Property Value
+[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 <a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.Message'></a>
 

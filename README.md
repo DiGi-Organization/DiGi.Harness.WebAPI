@@ -23,6 +23,26 @@ A host that implements `IHarnessModelHost` (the address of the user service) als
 - A running test sends a space every 15 seconds ahead of its JSON, so a proxy does not give up on it, and ends after 2 minutes.
 - The server needs the secrets that open the stored keys (`ModelKeys.json`, `DIGI_MODEL_KEYS_PATH`).
 
+A service a user may connect is an entry of `UserProviders` in `Harness.json`. Add one only after the test has passed with it:
+
+```json
+{ "Name": "anthropic", "DisplayName": "Anthropic", "Protocol": "Anthropic", "BaseUri": "https://api.anthropic.com", "KeyUri": "https://console.anthropic.com/settings/keys" }
+```
+
+### Chat on a host with own models
+
+`AllowedUserIds` is not read. The account's access, its limits and today's use come from the user service at each message.
+
+| Access of the account | Chat |
+|---|---|
+| All models | The operator's models and the user's own |
+| Own models | The user's own models only |
+| Anything else, or unreadable | None |
+
+- A session may use `own:<id>`; the key is opened for one turn and never kept. A removed connection answers 410.
+- A message is counted before the first model call, its tokens after each call. The hourly count is kept in memory, the daily counts by the user service.
+- A refusal answers `{ "Reason", "Message" }`, which the chat page shows. No other model ever answers in place of the chosen one.
+
 ## Client tools
 
 Rules and the threat model: `Coding - AI Assistant.md` §5 in DiGi.Maintenance.
