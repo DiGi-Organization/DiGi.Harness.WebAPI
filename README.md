@@ -9,6 +9,20 @@ The ASP.NET layer of [DiGi.Harness](https://github.com/DiGi-Organization/DiGi.Ha
 - **`wwwroot/js/harness-chat-core.js`** is a framework-free chat widget: live status, elapsed time, the tool-call history, a thinking-visibility selector, a Stop button, and an Export button (right of New chat) that asks *Messages only* (default) or *Full*. In an answer, `[label](address)` and bare addresses become links that open in a new tab; only absolute `http(s)` addresses do. Hosts copy it in with a build target.
 - **Client tools** run in the browser, so the model can act on state only the page holds (a 3D View's document, selection or camera). See below.
 
+## Own models
+
+A host that implements `IHarnessModelHost` (the address of the user service) also serves the routes about a user's own AI models. A host without it answers them 404.
+
+| Route | Does |
+|---|---|
+| `GET harness/harnesschat/services` | The cloud services of `UserProviders` (`Name`, `DisplayName`, `KeyUri`) |
+| `POST harness/harnesschat/models/available` | The models a key may use: `{ "provider", "key" }` (not kept) or `{ "id" }` of a connection |
+| `POST harness/harnesschat/models/{id}/test` | One call with the assistant's instructions and tool descriptions; stores and answers `{ "TestResult" }` |
+
+- Both `POST` routes need a session whose password was entered within the last hour, take JSON only, refuse the assistant (`X-DiGi-Subject`) and are limited to 10 an hour per account, counted in memory.
+- A running test sends a space every 15 seconds ahead of its JSON, so a proxy does not give up on it, and ends after 2 minutes.
+- The server needs the secrets that open the stored keys (`ModelKeys.json`, `DIGI_MODEL_KEYS_PATH`).
+
 ## Client tools
 
 Rules and the threat model: `Coding - AI Assistant.md` §5 in DiGi.Maintenance.

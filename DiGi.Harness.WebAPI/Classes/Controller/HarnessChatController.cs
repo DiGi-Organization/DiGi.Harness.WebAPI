@@ -24,16 +24,18 @@ namespace DiGi.Harness.WebAPI.Classes
     /// The chat endpoints of the harness (<c>harness/harnesschat</c>): configuration, sessions, and one streamed turn per message.
     /// <para>Every endpoint needs a signed-in user (resolved by the host's <see cref="IHarnessHost"/>) allowed by the configuration, and answers 401 otherwise; <c>configuration</c> instead answers <c>Enabled: false</c> so a client can hide its chat button. A disabled harness or an unusable provider answers 503. Once a message stream has started its status cannot change, so later failures arrive as <see cref="ErrorEvent"/>s followed by <see cref="TurnCompletedEvent"/>.</para>
     /// <para><b>Client tools.</b> A page may declare, by name, tools that run in the browser with each message (<c>ClientTools</c>). When the host implements <see cref="IHarnessClientToolHost"/>, it supplies its own definitions of the names it allows, and they are offered to the model as <see cref="ClientTool"/>s: a call streams <see cref="ClientToolCallEvent"/> and waits for the page's answer to <c>sessions/{id}/toolresults</c>, which never takes the session's turn lock.</para>
+    /// <para><b>Own models.</b> When the host implements <see cref="IHarnessModelHost"/>, <c>services</c>, <c>models/available</c> and <c>models/{id}/test</c> serve the users' own connections. They take a signed-in user whatever the configuration allows the chat, since they spend only the user's money.</para>
     /// </summary>
     [ApiController]
     [Route("harness/[controller]")]
-    public class HarnessChatController : WebAPIController
+    public partial class HarnessChatController : WebAPIController
     {
         private readonly HarnessConfiguration harnessConfiguration;
         private readonly ChatSessionStore chatSessionStore;
         private readonly IHarnessHost harnessHost;
         private readonly IHttpClientFactory httpClientFactory;
         private readonly TimeProvider timeProvider;
+        private readonly RequestLimitStore requestLimitStore;
 
         /// <summary>
         /// Initializes a new instance of the <see cref="HarnessChatController"/> class.
@@ -43,13 +45,15 @@ namespace DiGi.Harness.WebAPI.Classes
         /// <param name="harnessHost">The host's user, tool and prompt provider.</param>
         /// <param name="httpClientFactory">The factory of the HTTP client used for model requests.</param>
         /// <param name="timeProvider">The clock for session activity and expiry.</param>
-        public HarnessChatController(HarnessConfiguration harnessConfiguration, ChatSessionStore chatSessionStore, IHarnessHost harnessHost, IHttpClientFactory httpClientFactory, TimeProvider timeProvider)
+        /// <param name="requestLimitStore">The counts of the limited routes.</param>
+        public HarnessChatController(HarnessConfiguration harnessConfiguration, ChatSessionStore chatSessionStore, IHarnessHost harnessHost, IHttpClientFactory httpClientFactory, TimeProvider timeProvider, RequestLimitStore requestLimitStore)
         {
             this.harnessConfiguration = harnessConfiguration;
             this.chatSessionStore = chatSessionStore;
             this.harnessHost = harnessHost;
             this.httpClientFactory = httpClientFactory;
             this.timeProvider = timeProvider;
+            this.requestLimitStore = requestLimitStore;
         }
 
         /// <summary>

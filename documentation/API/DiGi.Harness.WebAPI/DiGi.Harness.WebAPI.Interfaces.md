@@ -157,6 +157,34 @@ The token that cancels the lookup\.
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[HarnessUser](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.HarnessUser 'DiGi\.Harness\.WebAPI\.Classes\.HarnessUser')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The user, or null when the request is not signed in; the chat endpoints then answer 401\.
 
+<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessModelHost'></a>
+
+## IHarnessModelHost Interface
+
+A host that lets users connect models of their own\. Implement it next to [IHarnessHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessHost'); a host without it serves none of the routes about them\.
+
+The [Id](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.HarnessUser.Id 'DiGi\.Harness\.WebAPI\.Classes\.HarnessUser\.Id') of the host must be the account's e-mail address as the user service knows it, since a stored key opens only for the same account, and [Credential](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.HarnessUser.Credential 'DiGi\.Harness\.WebAPI\.Classes\.HarnessUser\.Credential') the user's session token.
+
+```csharp
+public interface IHarnessModelHost : DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject, DiGi.Core.Interfaces.IObject
+```
+
+Implements [IHarnessWebAPIObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPIObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject')
+### Properties
+
+<a name='DiGi.Harness.WebAPI.Interfaces.IHarnessModelHost.UserWebAPIUri'></a>
+
+## IHarnessModelHost\.UserWebAPIUri Property
+
+Gets the base address of the user service, which holds the users' connections\.
+
+```csharp
+System.Uri UserWebAPIUri { get; }
+```
+
+#### Property Value
+[System\.Uri](https://learn.microsoft.com/en-us/dotnet/api/system.uri 'System\.Uri')
+
 <a name='DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject'></a>
 
 ## IHarnessWebAPIObject Interface
@@ -173,8 +201,12 @@ Derived
 ↳ [ClientTool](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientTool 'DiGi\.Harness\.WebAPI\.Classes\.ClientTool')  
 ↳ [ClientToolCallEvent](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientToolCallEvent 'DiGi\.Harness\.WebAPI\.Classes\.ClientToolCallEvent')  
 ↳ [HarnessUser](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.HarnessUser 'DiGi\.Harness\.WebAPI\.Classes\.HarnessUser')  
+↳ [RequestLimitStore](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.RequestLimitStore 'DiGi\.Harness\.WebAPI\.Classes\.RequestLimitStore')  
+↳ [UserModelProviderResult](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.UserModelProviderResult 'DiGi\.Harness\.WebAPI\.Classes\.UserModelProviderResult')  
+↳ [UserWebAPIResult](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.UserWebAPIResult 'DiGi\.Harness\.WebAPI\.Classes\.UserWebAPIResult')  
 ↳ [IHarnessClientToolHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessClientToolHost')  
 ↳ [IHarnessHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessHost')  
+↳ [IHarnessModelHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessModelHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessModelHost')  
 ↳ [IHarnessWebAPISerializableObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPISerializableObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPISerializableObject')
 
 Implements [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject')

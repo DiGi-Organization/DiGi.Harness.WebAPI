@@ -561,6 +561,8 @@ Every endpoint needs a signed-in user (resolved by the host's [IHarnessHost](DiG
 
 <b>Client tools.</b> A page may declare, by name, tools that run in the browser with each message (`ClientTools`). When the host implements [IHarnessClientToolHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessClientToolHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessClientToolHost'), it supplies its own definitions of the names it allows, and they are offered to the model as [ClientTool](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientTool 'DiGi\.Harness\.WebAPI\.Classes\.ClientTool')s: a call streams [ClientToolCallEvent](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ClientToolCallEvent 'DiGi\.Harness\.WebAPI\.Classes\.ClientToolCallEvent') and waits for the page's answer to `sessions/{id}/toolresults`, which never takes the session's turn lock.
 
+<b>Own models.</b> When the host implements [IHarnessModelHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessModelHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessModelHost'), `services`, `models/available` and `models/{id}/test` serve the users' own connections. They take a signed-in user whatever the configuration allows the chat, since they spend only the user's money.
+
 ```csharp
 public class HarnessChatController : DiGi.WebAPI.Classes.WebAPIController
 ```
@@ -568,47 +570,80 @@ public class HarnessChatController : DiGi.WebAPI.Classes.WebAPIController
 Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → [Microsoft\.AspNetCore\.Mvc\.ControllerBase](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.controllerbase 'Microsoft\.AspNetCore\.Mvc\.ControllerBase') → [DiGi\.WebAPI\.Classes\.WebAPIController](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.classes.webapicontroller 'DiGi\.WebAPI\.Classes\.WebAPIController') → HarnessChatController
 ### Constructors
 
-<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.HarnessChatController(DiGi.Harness.Classes.HarnessConfiguration,DiGi.Harness.WebAPI.Classes.ChatSessionStore,DiGi.Harness.WebAPI.Interfaces.IHarnessHost,System.Net.Http.IHttpClientFactory,System.TimeProvider)'></a>
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.HarnessChatController(DiGi.Harness.Classes.HarnessConfiguration,DiGi.Harness.WebAPI.Classes.ChatSessionStore,DiGi.Harness.WebAPI.Interfaces.IHarnessHost,System.Net.Http.IHttpClientFactory,System.TimeProvider,DiGi.Harness.WebAPI.Classes.RequestLimitStore)'></a>
 
-## HarnessChatController\(HarnessConfiguration, ChatSessionStore, IHarnessHost, IHttpClientFactory, TimeProvider\) Constructor
+## HarnessChatController\(HarnessConfiguration, ChatSessionStore, IHarnessHost, IHttpClientFactory, TimeProvider, RequestLimitStore\) Constructor
 
 Initializes a new instance of the [HarnessChatController](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.HarnessChatController 'DiGi\.Harness\.WebAPI\.Classes\.HarnessChatController') class\.
 
 ```csharp
-public HarnessChatController(DiGi.Harness.Classes.HarnessConfiguration harnessConfiguration, DiGi.Harness.WebAPI.Classes.ChatSessionStore chatSessionStore, DiGi.Harness.WebAPI.Interfaces.IHarnessHost harnessHost, System.Net.Http.IHttpClientFactory httpClientFactory, System.TimeProvider timeProvider);
+public HarnessChatController(DiGi.Harness.Classes.HarnessConfiguration harnessConfiguration, DiGi.Harness.WebAPI.Classes.ChatSessionStore chatSessionStore, DiGi.Harness.WebAPI.Interfaces.IHarnessHost harnessHost, System.Net.Http.IHttpClientFactory httpClientFactory, System.TimeProvider timeProvider, DiGi.Harness.WebAPI.Classes.RequestLimitStore requestLimitStore);
 ```
 #### Parameters
 
-<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.HarnessChatController(DiGi.Harness.Classes.HarnessConfiguration,DiGi.Harness.WebAPI.Classes.ChatSessionStore,DiGi.Harness.WebAPI.Interfaces.IHarnessHost,System.Net.Http.IHttpClientFactory,System.TimeProvider).harnessConfiguration'></a>
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.HarnessChatController(DiGi.Harness.Classes.HarnessConfiguration,DiGi.Harness.WebAPI.Classes.ChatSessionStore,DiGi.Harness.WebAPI.Interfaces.IHarnessHost,System.Net.Http.IHttpClientFactory,System.TimeProvider,DiGi.Harness.WebAPI.Classes.RequestLimitStore).harnessConfiguration'></a>
 
 `harnessConfiguration` [DiGi\.Harness\.Classes\.HarnessConfiguration](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.harnessconfiguration 'DiGi\.Harness\.Classes\.HarnessConfiguration')
 
 The harness configuration\.
 
-<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.HarnessChatController(DiGi.Harness.Classes.HarnessConfiguration,DiGi.Harness.WebAPI.Classes.ChatSessionStore,DiGi.Harness.WebAPI.Interfaces.IHarnessHost,System.Net.Http.IHttpClientFactory,System.TimeProvider).chatSessionStore'></a>
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.HarnessChatController(DiGi.Harness.Classes.HarnessConfiguration,DiGi.Harness.WebAPI.Classes.ChatSessionStore,DiGi.Harness.WebAPI.Interfaces.IHarnessHost,System.Net.Http.IHttpClientFactory,System.TimeProvider,DiGi.Harness.WebAPI.Classes.RequestLimitStore).chatSessionStore'></a>
 
 `chatSessionStore` [ChatSessionStore](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.ChatSessionStore 'DiGi\.Harness\.WebAPI\.Classes\.ChatSessionStore')
 
 The session store\.
 
-<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.HarnessChatController(DiGi.Harness.Classes.HarnessConfiguration,DiGi.Harness.WebAPI.Classes.ChatSessionStore,DiGi.Harness.WebAPI.Interfaces.IHarnessHost,System.Net.Http.IHttpClientFactory,System.TimeProvider).harnessHost'></a>
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.HarnessChatController(DiGi.Harness.Classes.HarnessConfiguration,DiGi.Harness.WebAPI.Classes.ChatSessionStore,DiGi.Harness.WebAPI.Interfaces.IHarnessHost,System.Net.Http.IHttpClientFactory,System.TimeProvider,DiGi.Harness.WebAPI.Classes.RequestLimitStore).harnessHost'></a>
 
 `harnessHost` [IHarnessHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessHost')
 
 The host's user, tool and prompt provider\.
 
-<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.HarnessChatController(DiGi.Harness.Classes.HarnessConfiguration,DiGi.Harness.WebAPI.Classes.ChatSessionStore,DiGi.Harness.WebAPI.Interfaces.IHarnessHost,System.Net.Http.IHttpClientFactory,System.TimeProvider).httpClientFactory'></a>
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.HarnessChatController(DiGi.Harness.Classes.HarnessConfiguration,DiGi.Harness.WebAPI.Classes.ChatSessionStore,DiGi.Harness.WebAPI.Interfaces.IHarnessHost,System.Net.Http.IHttpClientFactory,System.TimeProvider,DiGi.Harness.WebAPI.Classes.RequestLimitStore).httpClientFactory'></a>
 
 `httpClientFactory` [System\.Net\.Http\.IHttpClientFactory](https://learn.microsoft.com/en-us/dotnet/api/system.net.http.ihttpclientfactory 'System\.Net\.Http\.IHttpClientFactory')
 
 The factory of the HTTP client used for model requests\.
 
-<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.HarnessChatController(DiGi.Harness.Classes.HarnessConfiguration,DiGi.Harness.WebAPI.Classes.ChatSessionStore,DiGi.Harness.WebAPI.Interfaces.IHarnessHost,System.Net.Http.IHttpClientFactory,System.TimeProvider).timeProvider'></a>
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.HarnessChatController(DiGi.Harness.Classes.HarnessConfiguration,DiGi.Harness.WebAPI.Classes.ChatSessionStore,DiGi.Harness.WebAPI.Interfaces.IHarnessHost,System.Net.Http.IHttpClientFactory,System.TimeProvider,DiGi.Harness.WebAPI.Classes.RequestLimitStore).timeProvider'></a>
 
 `timeProvider` [System\.TimeProvider](https://learn.microsoft.com/en-us/dotnet/api/system.timeprovider 'System\.TimeProvider')
 
 The clock for session activity and expiry\.
+
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.HarnessChatController(DiGi.Harness.Classes.HarnessConfiguration,DiGi.Harness.WebAPI.Classes.ChatSessionStore,DiGi.Harness.WebAPI.Interfaces.IHarnessHost,System.Net.Http.IHttpClientFactory,System.TimeProvider,DiGi.Harness.WebAPI.Classes.RequestLimitStore).requestLimitStore'></a>
+
+`requestLimitStore` [RequestLimitStore](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.RequestLimitStore 'DiGi\.Harness\.WebAPI\.Classes\.RequestLimitStore')
+
+The counts of the limited routes\.
 ### Methods
+
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.AvailableModelsAsync(System.Text.Json.Nodes.JsonObject,System.Threading.CancellationToken)'></a>
+
+## HarnessChatController\.AvailableModelsAsync\(JsonObject, CancellationToken\) Method
+
+Gets the models a key may use: a new key of a service, which is used for this one call and not kept, or the stored key of a connection\.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> AvailableModelsAsync(System.Text.Json.Nodes.JsonObject? jsonObject, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.AvailableModelsAsync(System.Text.Json.Nodes.JsonObject,System.Threading.CancellationToken).jsonObject'></a>
+
+`jsonObject` [System\.Text\.Json\.Nodes\.JsonObject](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonobject 'System\.Text\.Json\.Nodes\.JsonObject')
+
+Either `{ "provider", "key" }` or `{ "id" }`\.
+
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.AvailableModelsAsync(System.Text.Json.Nodes.JsonObject,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the operation\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+`{ "Models": [...] }`; 400, 401, 403 \(the session is not fresh, or the request is the assistant's\), 404, 409 \(the connection cannot be used\), 415, 422 \(the service refused the key\), 429 \(ten an hour\), 502 or 503\.
 
 <a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.ConfigurationAsync(System.Threading.CancellationToken)'></a>
 
@@ -757,6 +792,27 @@ The token that cancels the turn; ASP\.NET signals it when the client disconnects
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The event stream; before it starts: 400 for empty or too long text or an invalid `ClientTools` declaration, 401, 404 for an unknown session, 409 when a turn of the session is already running, 503 when the harness is disabled or the session's provider is no longer usable\.
 
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.ServicesAsync(System.Threading.CancellationToken)'></a>
+
+## HarnessChatController\.ServicesAsync\(CancellationToken\) Method
+
+Gets the cloud services a user may connect with a key of their own\.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> ServicesAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.ServicesAsync(System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the operation\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+A JSON array with `Name`, `DisplayName` and `KeyUri` of every service; 401 without a user, 403 for the assistant, 404 when the host serves no own models, 503 when the harness is disabled\.
+
 <a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.SessionAsync(string,System.Nullable_DiGi.Harness.Enums.ThinkingVisibility_,System.Threading.CancellationToken)'></a>
 
 ## HarnessChatController\.SessionAsync\(string, Nullable\<ThinkingVisibility\>, CancellationToken\) Method
@@ -789,6 +845,35 @@ The token that cancels the request\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 200 with the conversation; 401; 404 for an unknown, foreign or expired session; 503 when the harness is disabled\.
+
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.TestModelAsync(System.Guid,System.Threading.CancellationToken)'></a>
+
+## HarnessChatController\.TestModelAsync\(Guid, CancellationToken\) Method
+
+Tests one of the user's connections with one call that carries the assistant's real instructions and tool descriptions, stores the result with the user service and answers it\.
+
+The test ends after [ModelTestTimeoutSeconds](DiGi.Harness.WebAPI.Constants.md#DiGi.Harness.WebAPI.Constants.Default.ModelTestTimeoutSeconds 'DiGi\.Harness\.WebAPI\.Constants\.Default\.ModelTestTimeoutSeconds') seconds, or when the request is cancelled. While it runs, a space is sent every [KeepAliveSeconds](DiGi.Harness.WebAPI.Constants.md#DiGi.Harness.WebAPI.Constants.Default.KeepAliveSeconds 'DiGi\.Harness\.WebAPI\.Constants\.Default\.KeepAliveSeconds') seconds ahead of the JSON, so a proxy does not give up on a silent answer.
+
+```csharp
+public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> TestModelAsync(System.Guid id, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.TestModelAsync(System.Guid,System.Threading.CancellationToken).id'></a>
+
+`id` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
+
+The connection\.
+
+<a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.TestModelAsync(System.Guid,System.Threading.CancellationToken).cancellationToken'></a>
+
+`cancellationToken` [System\.Threading\.CancellationToken](https://learn.microsoft.com/en-us/dotnet/api/system.threading.cancellationtoken 'System\.Threading\.CancellationToken')
+
+The token that cancels the operation\.
+
+#### Returns
+[System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
+`{ "TestResult": n }` with the numbers of `UserModelTestResult`; 401, 403, 404, 409 \(the connection cannot be used\), 415, 429 \(ten an hour\) or 503 \(the test could not tell: the service's limit\)\.
 
 <a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.ToolResultAsync(string,System.Text.Json.Nodes.JsonObject,System.Threading.CancellationToken)'></a>
 
@@ -906,3 +991,201 @@ public string Id { get; }
 
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Harness.WebAPI.Classes.RequestLimitStore'></a>
+
+## RequestLimitStore Class
+
+When each account last used a limited route\. Kept in memory, per site: a restart forgets it, and two sites count apart\.
+
+```csharp
+public class RequestLimitStore : DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject, DiGi.Core.Interfaces.IObject
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → RequestLimitStore
+
+Implements [IHarnessWebAPIObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPIObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject')
+### Properties
+
+<a name='DiGi.Harness.WebAPI.Classes.RequestLimitStore.Requests'></a>
+
+## RequestLimitStore\.Requests Property
+
+Gets the moments of the requests still counted, by the name of the limit and the account\.
+
+```csharp
+public System.Collections.Concurrent.ConcurrentDictionary<string,System.Collections.Generic.Queue<System.DateTimeOffset>> Requests { get; }
+```
+
+#### Property Value
+[System\.Collections\.Concurrent\.ConcurrentDictionary&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.concurrent.concurrentdictionary-2 'System\.Collections\.Concurrent\.ConcurrentDictionary\`2')[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')[,](https://learn.microsoft.com/en-us/dotnet/api/system.collections.concurrent.concurrentdictionary-2 'System\.Collections\.Concurrent\.ConcurrentDictionary\`2')[System\.Collections\.Generic\.Queue&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.queue-1 'System\.Collections\.Generic\.Queue\`1')[System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.queue-1 'System\.Collections\.Generic\.Queue\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.concurrent.concurrentdictionary-2 'System\.Collections\.Concurrent\.ConcurrentDictionary\`2')
+
+<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult'></a>
+
+## UserModelProviderResult Class
+
+A user's connection opened for one use, or why it could not be\.
+
+The provider holds the user's key: keep it for that use only, and never log or serialize it.
+
+```csharp
+public class UserModelProviderResult : DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject, DiGi.Core.Interfaces.IObject, DiGi.Core.Interfaces.IResult
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → UserModelProviderResult
+
+Implements [IHarnessWebAPIObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPIObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject'), [DiGi\.Core\.Interfaces\.IResult](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iresult 'DiGi\.Core\.Interfaces\.IResult')
+### Constructors
+
+<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration,int,string,string)'></a>
+
+## UserModelProviderResult\(ProviderConfiguration, int, string, string\) Constructor
+
+Initializes a new instance of the [UserModelProviderResult](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.UserModelProviderResult 'DiGi\.Harness\.WebAPI\.Classes\.UserModelProviderResult') class\.
+
+```csharp
+public UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration? providerConfiguration, int statusCode, string? reason, string? message);
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration,int,string,string).providerConfiguration'></a>
+
+`providerConfiguration` [DiGi\.Harness\.Classes\.ProviderConfiguration](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.providerconfiguration 'DiGi\.Harness\.Classes\.ProviderConfiguration')
+
+The provider, or null when the connection cannot be used\.
+
+<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration,int,string,string).statusCode'></a>
+
+`statusCode` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The HTTP status to answer with: 200, 401, 404, 409 or 503\.
+
+<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration,int,string,string).reason'></a>
+
+`reason` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+A word for why the connection cannot be used, or null\.
+
+<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.UserModelProviderResult(DiGi.Harness.Classes.ProviderConfiguration,int,string,string).message'></a>
+
+`message` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The same for a person, or null\.
+### Properties
+
+<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.Message'></a>
+
+## UserModelProviderResult\.Message Property
+
+Gets why the connection cannot be used, for a person\.
+
+```csharp
+public string? Message { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.ProviderConfiguration'></a>
+
+## UserModelProviderResult\.ProviderConfiguration Property
+
+Gets the provider, or null when the connection cannot be used\.
+
+```csharp
+public DiGi.Harness.Classes.ProviderConfiguration? ProviderConfiguration { get; }
+```
+
+#### Property Value
+[DiGi\.Harness\.Classes\.ProviderConfiguration](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.providerconfiguration 'DiGi\.Harness\.Classes\.ProviderConfiguration')
+
+<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.Reason'></a>
+
+## UserModelProviderResult\.Reason Property
+
+Gets a word for why the connection cannot be used\.
+
+```csharp
+public string? Reason { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Harness.WebAPI.Classes.UserModelProviderResult.StatusCode'></a>
+
+## UserModelProviderResult\.StatusCode Property
+
+Gets the HTTP status to answer with\.
+
+```csharp
+public int StatusCode { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Harness.WebAPI.Classes.UserWebAPIResult'></a>
+
+## UserWebAPIResult Class
+
+The answer of the user service to one request\.
+
+```csharp
+public class UserWebAPIResult : DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject, DiGi.Core.Interfaces.IObject, DiGi.Core.Interfaces.IResult
+```
+
+Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system.object 'System\.Object') → UserWebAPIResult
+
+Implements [IHarnessWebAPIObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPIObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject'), [DiGi\.Core\.Interfaces\.IResult](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iresult 'DiGi\.Core\.Interfaces\.IResult')
+### Constructors
+
+<a name='DiGi.Harness.WebAPI.Classes.UserWebAPIResult.UserWebAPIResult(int,System.Text.Json.Nodes.JsonNode)'></a>
+
+## UserWebAPIResult\(int, JsonNode\) Constructor
+
+Initializes a new instance of the [UserWebAPIResult](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.UserWebAPIResult 'DiGi\.Harness\.WebAPI\.Classes\.UserWebAPIResult') class\.
+
+```csharp
+public UserWebAPIResult(int statusCode, System.Text.Json.Nodes.JsonNode? jsonNode);
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Classes.UserWebAPIResult.UserWebAPIResult(int,System.Text.Json.Nodes.JsonNode).statusCode'></a>
+
+`statusCode` [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+The HTTP status, or 0 when there was no answer\.
+
+<a name='DiGi.Harness.WebAPI.Classes.UserWebAPIResult.UserWebAPIResult(int,System.Text.Json.Nodes.JsonNode).jsonNode'></a>
+
+`jsonNode` [System\.Text\.Json\.Nodes\.JsonNode](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonnode 'System\.Text\.Json\.Nodes\.JsonNode')
+
+The body of a successful answer, or null\.
+### Properties
+
+<a name='DiGi.Harness.WebAPI.Classes.UserWebAPIResult.JsonNode'></a>
+
+## UserWebAPIResult\.JsonNode Property
+
+Gets the body of a successful answer, or null\.
+
+```csharp
+public System.Text.Json.Nodes.JsonNode? JsonNode { get; }
+```
+
+#### Property Value
+[System\.Text\.Json\.Nodes\.JsonNode](https://learn.microsoft.com/en-us/dotnet/api/system.text.json.nodes.jsonnode 'System\.Text\.Json\.Nodes\.JsonNode')
+
+<a name='DiGi.Harness.WebAPI.Classes.UserWebAPIResult.StatusCode'></a>
+
+## UserWebAPIResult\.StatusCode Property
+
+Gets the HTTP status, or 0 when there was no answer\.
+
+```csharp
+public int StatusCode { get; }
+```
+
+#### Property Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')

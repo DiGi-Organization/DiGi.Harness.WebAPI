@@ -29,6 +29,7 @@ namespace DiGi.Harness.WebAPI
             serviceCollection.TryAddSingleton(harnessConfiguration);
             serviceCollection.TryAddSingleton(new ChatSessionStore(TimeSpan.FromMinutes(Constants.Default.SessionIdleTimeoutMinutes), Constants.Default.MaxSessionsPerUser));
             serviceCollection.TryAddSingleton(TimeProvider.System);
+            serviceCollection.TryAddSingleton(new RequestLimitStore());
 
             // On a redirect to another address .NET drops Authorization but passes x-api-key and, for a 307 or 308, the whole conversation on, so redirects are refused.
             serviceCollection.AddHttpClient(Constants.Default.HttpClientName, httpClient => httpClient.Timeout = TimeSpan.FromSeconds(requestTimeoutSeconds))

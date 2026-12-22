@@ -81,6 +81,19 @@ public const int MaxClientTools = 64;
 #### Field Value
 [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
+<a name='DiGi.Harness.WebAPI.Constants.Default.MaxKeyCharacters'></a>
+
+## Default\.MaxKeyCharacters Field
+
+The longest key of a service that is accepted\.
+
+```csharp
+public const int MaxKeyCharacters = 4096;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
 <a name='DiGi.Harness.WebAPI.Constants.Default.MaxMessageCharacters'></a>
 
 ## Default\.MaxMessageCharacters Field
@@ -133,6 +146,71 @@ public const int MaxToolResultRequestBytes = 262144;
 #### Field Value
 [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
+<a name='DiGi.Harness.WebAPI.Constants.Default.MaxUserModelRequestBytes'></a>
+
+## Default\.MaxUserModelRequestBytes Field
+
+The maximum size of a request body about a user's model, in bytes\.
+
+```csharp
+public const int MaxUserModelRequestBytes = 16384;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Harness.WebAPI.Constants.Default.MaxUserModelRequestsPerHour'></a>
+
+## Default\.MaxUserModelRequestsPerHour Field
+
+The most model listings, and the most model tests, one account may ask for in an hour, each counted on its own\.
+
+```csharp
+public const int MaxUserModelRequestsPerHour = 10;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Harness.WebAPI.Constants.Default.MaxUserWebAPIResponseBytes'></a>
+
+## Default\.MaxUserWebAPIResponseBytes Field
+
+The maximum number of bytes read of an answer of the user service: 1 Mi\.
+
+```csharp
+public const int MaxUserWebAPIResponseBytes = 1048576;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Harness.WebAPI.Constants.Default.ModelTestTimeoutSeconds'></a>
+
+## Default\.ModelTestTimeoutSeconds Field
+
+How long the test of a model may take, in seconds\.
+
+```csharp
+public const int ModelTestTimeoutSeconds = 120;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Harness.WebAPI.Constants.Default.OwnModelPrefix'></a>
+
+## Default\.OwnModelPrefix Field
+
+What the name of a provider made of a user's own connection starts with; the connection's identifier follows\.
+
+```csharp
+public const string OwnModelPrefix = "own:";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
 <a name='DiGi.Harness.WebAPI.Constants.Default.SessionIdleTimeoutMinutes'></a>
 
 ## Default\.SessionIdleTimeoutMinutes Field
@@ -141,6 +219,32 @@ How long a chat session lives without a request, in minutes\.
 
 ```csharp
 public const int SessionIdleTimeoutMinutes = 120;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
+<a name='DiGi.Harness.WebAPI.Constants.Default.SubjectHeaderName'></a>
+
+## Default\.SubjectHeaderName Field
+
+The header that says a request comes from the assistant\. A request carrying it may not use a user's own models\.
+
+```csharp
+public const string SubjectHeaderName = "X-DiGi-Subject";
+```
+
+#### Field Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Harness.WebAPI.Constants.Default.UserWebAPITimeoutSeconds'></a>
+
+## Default\.UserWebAPITimeoutSeconds Field
+
+How long one request to the user service may take, in seconds\.
+
+```csharp
+public const int UserWebAPITimeoutSeconds = 30;
 ```
 
 #### Field Value
