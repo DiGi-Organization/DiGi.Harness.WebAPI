@@ -413,7 +413,7 @@ namespace DiGi.Harness.WebAPI.Classes
                 try
                 {
                     HttpClient httpClient = httpClientFactory.CreateClient(Constants.Default.HttpClientName);
-                    await chatSession.Conversation.RunTurnAsync(httpClient, providerConfiguration, tools, runOptions, WriteAsync, cancellationToken);
+                    await chatSession.Conversation.RunTurnAsync(httpClient, providerConfiguration, tools, runOptions, WriteAsync, cancellationToken: cancellationToken);
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
