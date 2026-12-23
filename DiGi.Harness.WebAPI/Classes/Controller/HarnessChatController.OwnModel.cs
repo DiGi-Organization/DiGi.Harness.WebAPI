@@ -120,7 +120,13 @@ namespace DiGi.Harness.WebAPI.Classes
                     ownModel = ownModels.Find(x => x.IsDefault);
                     if (ownModel is null && (assistantAccess != AssistantAccess.AllModels || harnessConfiguration.ProviderConfiguration() is null))
                     {
+                        // Without DiGi's models and without a usable own model the first one still answers - with its
+                        // unusable message (409) below, which names the reason; "You have no model yet" would be wrong.
                         ownModel = ownModels.Find(x => x.UnusableMessage is null);
+                        if (ownModel is null && ownModels.Count != 0)
+                        {
+                            ownModel = ownModels[0];
+                        }
                     }
                 }
 
