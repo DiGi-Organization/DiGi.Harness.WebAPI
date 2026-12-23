@@ -94,6 +94,19 @@ public const int ClientToolTimeoutSeconds = 120;
 #### Field Value
 [System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
 
+<a name='DiGi.Harness.WebAPI.Constants.Default.ClockDifferenceSeconds'></a>
+
+## Default\.ClockDifferenceSeconds Field
+
+How far the clock of the user service may be ahead of this server's when the age of a sign\-in is checked, in seconds\.
+
+```csharp
+public const int ClockDifferenceSeconds = 120;
+```
+
+#### Field Value
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')
+
 <a name='DiGi.Harness.WebAPI.Constants.Default.HttpClientName'></a>
 
 ## Default\.HttpClientName Field

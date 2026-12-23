@@ -81,6 +81,11 @@ namespace DiGi.Harness.WebAPI.Constants
         public const int UserWebAPITimeoutSeconds = 30;
 
         /// <summary>
+        /// How far the clock of the user service may be ahead of this server's when the age of a sign-in is checked, in seconds.
+        /// </summary>
+        public const int ClockDifferenceSeconds = 120;
+
+        /// <summary>
         /// The maximum number of bytes read of an answer of the user service: 1 Mi.
         /// </summary>
         public const int MaxUserWebAPIResponseBytes = 1024 * 1024;

@@ -29,6 +29,8 @@ A service a user may connect is an entry of `UserProviders` in `Harness.json`. A
 { "Name": "anthropic", "DisplayName": "Anthropic", "Protocol": "Anthropic", "BaseUri": "https://api.anthropic.com", "KeyUri": "https://console.anthropic.com/settings/keys" }
 ```
 
+For OpenAI itself add `"SendMaxCompletionTokens": true`: its newer models refuse `max_tokens`. Leave it out for services that know only `max_tokens`.
+
 ### Chat on a host with own models
 
 `AllowedUserIds` is not read. The account's access, its limits and today's use come from the user service at each message.
@@ -40,7 +42,7 @@ A service a user may connect is an entry of `UserProviders` in `Harness.json`. A
 | Anything else, or unreadable | None |
 
 - A session may use `own:<id>`; the key is opened for one turn and never kept. A removed connection answers 410.
-- A message is counted before the first model call, its tokens after each call. The hourly count is kept in memory, the daily counts by the user service.
+- A message is counted before the first model call, its tokens after each call. A stopped or broken-off answer counts too, with an estimate where the service had not reported its tokens. The hourly count is kept in memory, the daily counts by the user service.
 - A refusal answers `{ "Reason", "Message" }`, which the chat page shows. No other model ever answers in place of the chosen one.
 
 ## Client tools

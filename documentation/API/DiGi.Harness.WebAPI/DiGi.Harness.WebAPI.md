@@ -705,7 +705,7 @@ The token that cancels the request\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-True when the password was entered within [DiGi\.WebAPI\.Constants\.Session\.FreshMinutes](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.session.freshminutes 'DiGi\.WebAPI\.Constants\.Session\.FreshMinutes'), false when it was not, and null when the session could not be read\.
+True when the password was entered within [DiGi\.WebAPI\.Constants\.Session\.FreshMinutes](https://learn.microsoft.com/en-us/dotnet/api/digi.webapi.constants.session.freshminutes 'DiGi\.WebAPI\.Constants\.Session\.FreshMinutes') \(a moment up to [ClockDifferenceSeconds](DiGi.Harness.WebAPI.Constants.md#DiGi.Harness.WebAPI.Constants.Default.ClockDifferenceSeconds 'DiGi\.Harness\.WebAPI\.Constants\.Default\.ClockDifferenceSeconds') ahead counts as now\), false when it was not, and null when the session could not be read\.
 
 <a name='DiGi.Harness.WebAPI.Query.OwnModelsAsync(thisSystem.Net.Http.HttpClient,System.Uri,string,System.Collections.Generic.IEnumerable_DiGi.Harness.Classes.UserProvider_,System.Threading.CancellationToken)'></a>
 

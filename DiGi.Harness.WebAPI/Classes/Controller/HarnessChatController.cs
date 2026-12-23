@@ -118,16 +118,23 @@ namespace DiGi.Harness.WebAPI.Classes
         /// </summary>
         /// <param name="jsonObject">The request body: <c>{"Provider": "name"}</c>; an empty name or body selects the default provider.</param>
         /// <param name="cancellationToken">The token that cancels the request.</param>
-        /// <returns>200 with <c>{"Id", "ProviderName", "DisplayName"}</c>; 400 for an unknown provider; 401; 403 when the account may not use the assistant or this model; 410 for an own model that no longer exists; 503 when the harness is disabled, has no usable provider or the user service did not answer.</returns>
+        /// <returns>200 with <c>{"Id", "ProviderName", "DisplayName"}</c>; 400 for an unknown provider; 401; 403 when the account may not use the assistant or this model; 410 for an own model that no longer exists; 415 when the request is not JSON; 503 when the harness is disabled, has no usable provider or the user service did not answer.</returns>
         [HttpPost("sessions", Name = $"{nameof(HarnessChatController)}_{nameof(CreateSessionAsync)}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         [ProducesResponseType(StatusCodes.Status410Gone)]
+        [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
         [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
         public async Task<IActionResult> CreateSessionAsync([FromBody] JsonObject? jsonObject, CancellationToken cancellationToken = default)
         {
+            // A form or plain text never reaches the body; a request without a content type would.
+            if (!Request.HasJsonContentType())
+            {
+                return StatusCode(StatusCodes.Status415UnsupportedMediaType);
+            }
+
             if (!harnessConfiguration.Enabled)
             {
                 return StatusCode(StatusCodes.Status503ServiceUnavailable);
@@ -315,7 +322,7 @@ namespace DiGi.Harness.WebAPI.Classes
         /// <param name="id">The session id.</param>
         /// <param name="jsonObject">The request body: <c>{"Text": "...", "ThinkingVisibility": "Full" | "Summary" | "None", "ClientTools": ["name" | {"name", ...}]}</c>; <c>ClientTools</c> is optional and only its names are read (<see cref="Query.ClientToolNames(System.Text.Json.Nodes.JsonNode?)"/>).</param>
         /// <param name="cancellationToken">The token that cancels the turn; ASP.NET signals it when the client disconnects.</param>
-        /// <returns>The event stream; before it starts: 400 for empty or too long text or an invalid <c>ClientTools</c> declaration, 401, 403 when the account may not use the assistant or this model, 404 for an unknown session, 409 when a turn of the session is already running or the own model cannot be used, 410 when the own model no longer exists, 429 at a limit, 503 when the harness is disabled, the session's provider is no longer usable or the account's access, limits or count could not be read.</returns>
+        /// <returns>The event stream; before it starts: 400 for empty or too long text or an invalid <c>ClientTools</c> declaration, 401, 403 when the account may not use the assistant or this model, 404 for an unknown session, 409 when a turn of the session is already running or the own model cannot be used, 410 when the own model no longer exists, 415 when the request is not JSON, 429 at a limit, 503 when the harness is disabled, the session's provider is no longer usable or the account's access, limits or count could not be read.</returns>
         [HttpPost("sessions/{id}/messages", Name = $"{nameof(HarnessChatController)}_{nameof(MessageAsync)}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -325,9 +332,16 @@ namespace DiGi.Harness.WebAPI.Classes
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status410Gone)]
         [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+        [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
         [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
         public async Task<IActionResult> MessageAsync([FromRoute] string? id, [FromBody] JsonObject? jsonObject, CancellationToken cancellationToken = default)
         {
+            // A form or plain text never reaches the body; a request without a content type would.
+            if (!Request.HasJsonContentType())
+            {
+                return StatusCode(StatusCodes.Status415UnsupportedMediaType);
+            }
+
             if (!harnessConfiguration.Enabled)
             {
                 return StatusCode(StatusCodes.Status503ServiceUnavailable);
@@ -538,7 +552,7 @@ namespace DiGi.Harness.WebAPI.Classes
         /// <param name="id">The session id.</param>
         /// <param name="jsonObject">The request body: <c>{"ToolUseId": "...", "Content": "text" | any JSON, "IsError": false}</c>; JSON content other than a string is passed on as JSON text; <c>IsError</c> defaults to false.</param>
         /// <param name="cancellationToken">The token that cancels the request.</param>
-        /// <returns>204 when the waiting call took the answer; 400 without a <c>ToolUseId</c> or with an <c>IsError</c> that is not a boolean; 401; 404 for an unknown, foreign or expired session, or a tool-use id that is not waiting (unknown, timed out or cancelled); 409 when the call has already been answered; 413 for a body above <see cref="Constants.Default.MaxToolResultRequestBytes"/>; 503 when the harness is disabled. It never takes the session's turn lock, which the waiting turn holds.</returns>
+        /// <returns>204 when the waiting call took the answer; 400 without a <c>ToolUseId</c> or with an <c>IsError</c> that is not a boolean; 401; 404 for an unknown, foreign or expired session, or a tool-use id that is not waiting (unknown, timed out or cancelled); 409 when the call has already been answered; 413 for a body above <see cref="Constants.Default.MaxToolResultRequestBytes"/>; 415 when the request is not JSON; 503 when the harness is disabled. It never takes the session's turn lock, which the waiting turn holds.</returns>
         [HttpPost("sessions/{id}/toolresults", Name = $"{nameof(HarnessChatController)}_{nameof(ToolResultAsync)}")]
         [RequestSizeLimit(Constants.Default.MaxToolResultRequestBytes)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -547,9 +561,16 @@ namespace DiGi.Harness.WebAPI.Classes
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status413PayloadTooLarge)]
+        [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
         [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
         public async Task<IActionResult> ToolResultAsync([FromRoute] string? id, [FromBody] JsonObject? jsonObject, CancellationToken cancellationToken = default)
         {
+            // A form or plain text never reaches the body; a request without a content type would.
+            if (!Request.HasJsonContentType())
+            {
+                return StatusCode(StatusCodes.Status415UnsupportedMediaType);
+            }
+
             if (!harnessConfiguration.Enabled)
             {
                 return StatusCode(StatusCodes.Status503ServiceUnavailable);

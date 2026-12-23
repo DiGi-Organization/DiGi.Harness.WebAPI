@@ -19,7 +19,7 @@ namespace DiGi.Harness.WebAPI
         /// <param name="token">The user's session token.</param>
         /// <param name="now">The moment to compare with.</param>
         /// <param name="cancellationToken">The token that cancels the request.</param>
-        /// <returns>True when the password was entered within <see cref="DiGi.WebAPI.Constants.Session.FreshMinutes"/>, false when it was not, and null when the session could not be read.</returns>
+        /// <returns>True when the password was entered within <see cref="DiGi.WebAPI.Constants.Session.FreshMinutes"/> (a moment up to <see cref="Constants.Default.ClockDifferenceSeconds"/> ahead counts as now), false when it was not, and null when the session could not be read.</returns>
         public static async Task<bool?> IsSessionFreshAsync(this HttpClient? httpClient, Uri? userWebAPIUri, string? token, DateTimeOffset now, CancellationToken cancellationToken = default)
         {
             UserWebAPIResult userWebAPIResult = await httpClient.SendUserWebAPIAsync(userWebAPIUri, token, HttpMethod.Get, "user/session", null, cancellationToken).ConfigureAwait(false);
@@ -35,8 +35,9 @@ namespace DiGi.Harness.WebAPI
                 return false;
             }
 
+            // The sign-in was stamped by another server, whose clock may be ahead, so a sign-in of just now can seem to lie in the future.
             TimeSpan timeSpan = now - dateTimeOffset;
-            return timeSpan >= TimeSpan.Zero && timeSpan <= TimeSpan.FromMinutes(DiGi.WebAPI.Constants.Session.FreshMinutes);
+            return timeSpan >= -TimeSpan.FromSeconds(Constants.Default.ClockDifferenceSeconds) && timeSpan <= TimeSpan.FromMinutes(DiGi.WebAPI.Constants.Session.FreshMinutes);
         }
     }
 }

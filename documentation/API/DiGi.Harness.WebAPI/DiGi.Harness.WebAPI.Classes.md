@@ -899,7 +899,7 @@ The token that cancels the request\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-200 with `{"Id", "ProviderName", "DisplayName"}`; 400 for an unknown provider; 401; 403 when the account may not use the assistant or this model; 410 for an own model that no longer exists; 503 when the harness is disabled, has no usable provider or the user service did not answer\.
+200 with `{"Id", "ProviderName", "DisplayName"}`; 400 for an unknown provider; 401; 403 when the account may not use the assistant or this model; 410 for an own model that no longer exists; 415 when the request is not JSON; 503 when the harness is disabled, has no usable provider or the user service did not answer\.
 
 <a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.DeleteSessionAsync(string,System.Threading.CancellationToken)'></a>
 
@@ -998,7 +998,7 @@ The token that cancels the turn; ASP\.NET signals it when the client disconnects
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-The event stream; before it starts: 400 for empty or too long text or an invalid `ClientTools` declaration, 401, 403 when the account may not use the assistant or this model, 404 for an unknown session, 409 when a turn of the session is already running or the own model cannot be used, 410 when the own model no longer exists, 429 at a limit, 503 when the harness is disabled, the session's provider is no longer usable or the account's access, limits or count could not be read\.
+The event stream; before it starts: 400 for empty or too long text or an invalid `ClientTools` declaration, 401, 403 when the account may not use the assistant or this model, 404 for an unknown session, 409 when a turn of the session is already running or the own model cannot be used, 410 when the own model no longer exists, 415 when the request is not JSON, 429 at a limit, 503 when the harness is disabled, the session's provider is no longer usable or the account's access, limits or count could not be read\.
 
 <a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.ServicesAsync(System.Threading.CancellationToken)'></a>
 
@@ -1114,7 +1114,7 @@ The token that cancels the request\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-204 when the waiting call took the answer; 400 without a `ToolUseId` or with an `IsError` that is not a boolean; 401; 404 for an unknown, foreign or expired session, or a tool\-use id that is not waiting \(unknown, timed out or cancelled\); 409 when the call has already been answered; 413 for a body above [MaxToolResultRequestBytes](DiGi.Harness.WebAPI.Constants.md#DiGi.Harness.WebAPI.Constants.Default.MaxToolResultRequestBytes 'DiGi\.Harness\.WebAPI\.Constants\.Default\.MaxToolResultRequestBytes'); 503 when the harness is disabled\. It never takes the session's turn lock, which the waiting turn holds\.
+204 when the waiting call took the answer; 400 without a `ToolUseId` or with an `IsError` that is not a boolean; 401; 404 for an unknown, foreign or expired session, or a tool\-use id that is not waiting \(unknown, timed out or cancelled\); 409 when the call has already been answered; 413 for a body above [MaxToolResultRequestBytes](DiGi.Harness.WebAPI.Constants.md#DiGi.Harness.WebAPI.Constants.Default.MaxToolResultRequestBytes 'DiGi\.Harness\.WebAPI\.Constants\.Default\.MaxToolResultRequestBytes'); 415 when the request is not JSON; 503 when the harness is disabled\. It never takes the session's turn lock, which the waiting turn holds\.
 
 <a name='DiGi.Harness.WebAPI.Classes.HarnessUser'></a>
 
