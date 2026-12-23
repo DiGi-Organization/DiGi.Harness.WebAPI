@@ -872,7 +872,7 @@ The token that cancels the request\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-200 with the configuration \(`Enabled: false` when the harness is off or the user is not allowed\); 401 when nobody is signed in\.
+200 with the configuration \(`Enabled: false` when the harness is off or the user is not allowed\); 401 when nobody is signed in; 503 when the user's own models could not be read\.
 
 <a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.CreateSessionAsync(System.Text.Json.Nodes.JsonObject,System.Threading.CancellationToken)'></a>
 
@@ -969,7 +969,7 @@ The token that cancels the request\.
 
 Sends a user message and streams one turn of the agent loop as `text/event-stream`: one compact JSON event per `data:` line, the serialized type name in `_type`, ending with [DiGi\.Harness\.Classes\.TurnCompletedEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.turncompletedevent 'DiGi\.Harness\.Classes\.TurnCompletedEvent')\.
 
-The categories of the harness are written through unchanged, so a client can tell the kinds of failure apart without knowing the provider's own answer: a key the provider refuses arrives as `ErrorEvent` with `ErrorCategory``KeyRefused` (an HTTP 401), a limit or credit used up as `LimitReached`, a request to wait as `TooManyRequests` (429), anything else upstream as `UpstreamFault` (500 and above) - and the `TurnCompletedEvent` that follows carries the same category in its `TurnResult`, which is the one the client reads at the end of a turn. An unexpected fault of this host is written as `HostFault` with both events, so the client does not blame the provider for it.
+The categories of the harness are written through unchanged, so a client can tell the kinds of failure apart without knowing the provider's own answer: a key the provider refuses arrives as `ErrorEvent` with `ErrorCategory``KeyRefused` (an HTTP 401), a limit or credit used up as `LimitReached`, a request to wait as `TooManyRequests` (429), a request the provider refuses itself, such as a conversation too long for the model, as `RequestRefused` (400 and above), anything else upstream as `UpstreamFault` (500 and above) - and the `TurnCompletedEvent` that follows carries the same category in its `TurnResult`, which is the one the client reads at the end of a turn. An unexpected fault of this host is written as `HostFault` with both events, so the client does not blame the provider for it.
 
 Thinking is filtered on the server by `ThinkingVisibility` ([VisibleHarnessEvent\(this HarnessEvent, ThinkingVisibility\)](DiGi.Harness.WebAPI.md#DiGi.Harness.WebAPI.Query.VisibleHarnessEvent(thisDiGi.Harness.Classes.HarnessEvent,DiGi.Harness.Enums.ThinkingVisibility) 'DiGi\.Harness\.WebAPI\.Query\.VisibleHarnessEvent\(this DiGi\.Harness\.Classes\.HarnessEvent, DiGi\.Harness\.Enums\.ThinkingVisibility\)')), so `None` sends no thinking at all. Closing the connection cancels the turn. A comment line every few seconds keeps the stream open through proxies while a tool runs.
 

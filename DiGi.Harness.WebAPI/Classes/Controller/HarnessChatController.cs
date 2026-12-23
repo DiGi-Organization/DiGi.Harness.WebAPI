@@ -61,10 +61,11 @@ namespace DiGi.Harness.WebAPI.Classes
         /// Returns whether the chat is available to the signed-in user, the selectable providers (name, display name and model; where known its service, for an own model whether it is chat only and, when it cannot be used, why; never a URI or key) and the thinking visibility options.
         /// </summary>
         /// <param name="cancellationToken">The token that cancels the request.</param>
-        /// <returns>200 with the configuration (<c>Enabled: false</c> when the harness is off or the user is not allowed); 401 when nobody is signed in.</returns>
+        /// <returns>200 with the configuration (<c>Enabled: false</c> when the harness is off or the user is not allowed); 401 when nobody is signed in; 503 when the user's own models could not be read.</returns>
         [HttpGet("configuration", Name = $"{nameof(HarnessChatController)}_{nameof(ConfigurationAsync)}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
         public async Task<IActionResult> ConfigurationAsync(CancellationToken cancellationToken = default)
         {
             HarnessUser? harnessUser = await harnessHost.UserAsync(HttpContext, cancellationToken);
@@ -317,7 +318,7 @@ namespace DiGi.Harness.WebAPI.Classes
 
         /// <summary>
         /// Sends a user message and streams one turn of the agent loop as <c>text/event-stream</c>: one compact JSON event per <c>data:</c> line, the serialized type name in <c>_type</c>, ending with <see cref="TurnCompletedEvent"/>.
-        /// <para>The categories of the harness are written through unchanged, so a client can tell the kinds of failure apart without knowing the provider's own answer: a key the provider refuses arrives as <c>ErrorEvent</c> with <c>ErrorCategory</c> <c>KeyRefused</c> (an HTTP 401), a limit or credit used up as <c>LimitReached</c>, a request to wait as <c>TooManyRequests</c> (429), anything else upstream as <c>UpstreamFault</c> (500 and above) - and the <c>TurnCompletedEvent</c> that follows carries the same category in its <c>TurnResult</c>, which is the one the client reads at the end of a turn. An unexpected fault of this host is written as <c>HostFault</c> with both events, so the client does not blame the provider for it.</para>
+        /// <para>The categories of the harness are written through unchanged, so a client can tell the kinds of failure apart without knowing the provider's own answer: a key the provider refuses arrives as <c>ErrorEvent</c> with <c>ErrorCategory</c> <c>KeyRefused</c> (an HTTP 401), a limit or credit used up as <c>LimitReached</c>, a request to wait as <c>TooManyRequests</c> (429), a request the provider refuses itself, such as a conversation too long for the model, as <c>RequestRefused</c> (400 and above), anything else upstream as <c>UpstreamFault</c> (500 and above) - and the <c>TurnCompletedEvent</c> that follows carries the same category in its <c>TurnResult</c>, which is the one the client reads at the end of a turn. An unexpected fault of this host is written as <c>HostFault</c> with both events, so the client does not blame the provider for it.</para>
         /// <para>Thinking is filtered on the server by <c>ThinkingVisibility</c> (<see cref="Query.VisibleHarnessEvent(HarnessEvent?, ThinkingVisibility)"/>), so <c>None</c> sends no thinking at all. Closing the connection cancels the turn. A comment line every few seconds keeps the stream open through proxies while a tool runs.</para>
         /// </summary>
         /// <param name="id">The session id.</param>

@@ -46,7 +46,13 @@ namespace DiGi.Harness.WebAPI.Classes
                     defaultProviderName = harnessConfiguration.ProviderConfiguration()?.Name;
                 }
 
-                List<OwnModel> ownModels = await httpClient.OwnModelsAsync(harnessModelHost.UserWebAPIUri, harnessUser.Credential, harnessConfiguration.UserProviders, cancellationToken) ?? [];
+                List<OwnModel>? ownModels = await httpClient.OwnModelsAsync(harnessModelHost.UserWebAPIUri, harnessUser.Credential, harnessConfiguration.UserProviders, cancellationToken);
+                if (ownModels is null)
+                {
+                    // Without the list the account's own default is unknown: naming the operator's model instead would change the model silently, and the page would call the user's models removed.
+                    return Refusal(StatusCodes.Status503ServiceUnavailable, "Unavailable", "Your models could not be read. Try again.");
+                }
+
                 foreach (OwnModel ownModel in ownModels)
                 {
                     jsonArray_Providers.Add(new JsonObject
