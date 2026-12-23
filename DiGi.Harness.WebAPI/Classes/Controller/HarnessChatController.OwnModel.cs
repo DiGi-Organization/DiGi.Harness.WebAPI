@@ -81,6 +81,7 @@ namespace DiGi.Harness.WebAPI.Classes
                 ["DefaultProviderName"] = defaultProviderName,
                 ["Providers"] = jsonArray_Providers,
                 ["ThinkingVisibilities"] = new JsonArray(nameof(ThinkingVisibility.Full), nameof(ThinkingVisibility.Summary), nameof(ThinkingVisibility.None)),
+                ["HourMessages"] = requestLimitStore.RequestCount(MessagesKey(harnessUser), timeProvider.GetUtcNow()),
             };
 
             return Content(jsonObject.ToJsonString(), "application/json");
@@ -232,7 +233,7 @@ namespace DiGi.Harness.WebAPI.Classes
             }
 
             int messagesPerHour = (int)Math.Min(assistantLimits.MessagesPerHour, int.MaxValue);
-            if (!requestLimitStore.TryAddRequest(string.Concat("messages\n", harnessUser.Id), messagesPerHour, now, out TimeSpan retryAfter))
+            if (!requestLimitStore.TryAddRequest(MessagesKey(harnessUser), messagesPerHour, now, out TimeSpan retryAfter))
             {
                 Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
                 return Refused(Refusal(StatusCodes.Status429TooManyRequests, "HourlyLimit", string.Format(CultureInfo.InvariantCulture, "You have sent the {0} messages an hour allows. Try again in {1} minutes.", messagesPerHour, (int)Math.Ceiling(retryAfter.TotalMinutes))));
@@ -313,6 +314,11 @@ namespace DiGi.Harness.WebAPI.Classes
             return assistantAccess is AssistantAccess.OwnModels or AssistantAccess.AllModels
                 ? (null, assistantAccess.Value)
                 : (Refusal(StatusCodes.Status403Forbidden, "NoAccess", "The assistant is not turned on for your account."), assistantAccess.Value);
+        }
+
+        private static string MessagesKey(HarnessUser harnessUser)
+        {
+            return string.Concat("messages\n", harnessUser.Id);
         }
 
         private static string OwnModelName(Guid id)

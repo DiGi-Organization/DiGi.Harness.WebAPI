@@ -58,7 +58,7 @@ namespace DiGi.Harness.WebAPI.Classes
         }
 
         /// <summary>
-        /// Returns whether the chat is available to the signed-in user, the selectable providers (name, display name and model; where known its service, for an own model whether it is chat only and, when it cannot be used, why; never a URI or key) and the thinking visibility options.
+        /// Returns whether the chat is available to the signed-in user, the selectable providers (name, display name and model; where known its service, for an own model whether it is chat only and, when it cannot be used, why; never a URI or key) and the thinking visibility options. A host with limits per account (<see cref="IHarnessModelHost"/>) also answers <c>HourMessages</c>, the messages the hourly limit of this site counts for the user now.
         /// </summary>
         /// <param name="cancellationToken">The token that cancels the request.</param>
         /// <returns>200 with the configuration (<c>Enabled: false</c> when the harness is off or the user is not allowed); 401 when nobody is signed in; 503 when the user's own models could not be read.</returns>

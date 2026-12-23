@@ -857,7 +857,7 @@ The token that cancels the operation\.
 
 ## HarnessChatController\.ConfigurationAsync\(CancellationToken\) Method
 
-Returns whether the chat is available to the signed\-in user, the selectable providers \(name, display name and model; where known its service, for an own model whether it is chat only and, when it cannot be used, why; never a URI or key\) and the thinking visibility options\.
+Returns whether the chat is available to the signed\-in user, the selectable providers \(name, display name and model; where known its service, for an own model whether it is chat only and, when it cannot be used, why; never a URI or key\) and the thinking visibility options\. A host with limits per account \([IHarnessModelHost](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessModelHost 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessModelHost')\) also answers `HourMessages`, the messages the hourly limit of this site counts for the user now\.
 
 ```csharp
 public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> ConfigurationAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));

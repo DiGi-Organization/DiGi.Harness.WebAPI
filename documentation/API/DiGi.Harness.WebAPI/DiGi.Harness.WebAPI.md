@@ -752,6 +752,39 @@ The token that cancels the request\.
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[OwnModel](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.OwnModel 'DiGi\.Harness\.WebAPI\.Classes\.OwnModel')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The connections, or null when the list could not be read\.
 
+<a name='DiGi.Harness.WebAPI.Query.RequestCount(thisDiGi.Harness.WebAPI.Classes.RequestLimitStore,string,System.DateTimeOffset)'></a>
+
+## Query\.RequestCount\(this RequestLimitStore, string, DateTimeOffset\) Method
+
+Counts the requests of the last hour that [TryAddRequest\(this RequestLimitStore, string, int, DateTimeOffset, TimeSpan\)](DiGi.Harness.WebAPI.md#DiGi.Harness.WebAPI.Modify.TryAddRequest(thisDiGi.Harness.WebAPI.Classes.RequestLimitStore,string,int,System.DateTimeOffset,System.TimeSpan) 'DiGi\.Harness\.WebAPI\.Modify\.TryAddRequest\(this DiGi\.Harness\.WebAPI\.Classes\.RequestLimitStore, string, int, System\.DateTimeOffset, System\.TimeSpan\)') holds against a limit, without counting a new one\.
+
+```csharp
+public static int RequestCount(this DiGi.Harness.WebAPI.Classes.RequestLimitStore? requestLimitStore, string? key, System.DateTimeOffset now);
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Query.RequestCount(thisDiGi.Harness.WebAPI.Classes.RequestLimitStore,string,System.DateTimeOffset).requestLimitStore'></a>
+
+`requestLimitStore` [RequestLimitStore](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.RequestLimitStore 'DiGi\.Harness\.WebAPI\.Classes\.RequestLimitStore')
+
+The counts\. This value can be null\.
+
+<a name='DiGi.Harness.WebAPI.Query.RequestCount(thisDiGi.Harness.WebAPI.Classes.RequestLimitStore,string,System.DateTimeOffset).key'></a>
+
+`key` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The limit and the account\. This value can be null\.
+
+<a name='DiGi.Harness.WebAPI.Query.RequestCount(thisDiGi.Harness.WebAPI.Classes.RequestLimitStore,string,System.DateTimeOffset).now'></a>
+
+`now` [System\.DateTimeOffset](https://learn.microsoft.com/en-us/dotnet/api/system.datetimeoffset 'System\.DateTimeOffset')
+
+The moment the hour ends at\.
+
+#### Returns
+[System\.Int32](https://learn.microsoft.com/en-us/dotnet/api/system.int32 'System\.Int32')  
+The number of requests in the hour before [now](DiGi.Harness.WebAPI.md#DiGi.Harness.WebAPI.Query.RequestCount(thisDiGi.Harness.WebAPI.Classes.RequestLimitStore,string,System.DateTimeOffset).now 'DiGi\.Harness\.WebAPI\.Query\.RequestCount\(this DiGi\.Harness\.WebAPI\.Classes\.RequestLimitStore, string, System\.DateTimeOffset\)\.now'); zero when nothing was counted\.
+
 <a name='DiGi.Harness.WebAPI.Query.ServiceName(thisSystem.Collections.Generic.IEnumerable_DiGi.Harness.Classes.UserProvider_,string)'></a>
 
 ## Query\.ServiceName\(this IEnumerable\<UserProvider\>, string\) Method
