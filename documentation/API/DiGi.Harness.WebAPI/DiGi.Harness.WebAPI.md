@@ -711,7 +711,7 @@ True when the password was entered within [DiGi\.WebAPI\.Constants\.Session\.Fre
 
 ## Query\.OwnModelsAsync\(this HttpClient, Uri, string, IEnumerable\<UserProvider\>, CancellationToken\) Method
 
-Reads the connections of a user that the chat can offer: models at a cloud service on the list\. A model on a computer, a service no longer offered and a model name with control characters or over [DiGi\.Harness\.Constants\.Default\.MaxModelNameCharacters](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.constants.default.maxmodelnamecharacters 'DiGi\.Harness\.Constants\.Default\.MaxModelNameCharacters') characters are left out\.
+Reads the connections of a user as the chat lists them\. A model on a computer and one of a service no longer offered are listed as unusable with the reason; a model name with control characters or over [DiGi\.Harness\.Constants\.Default\.MaxModelNameCharacters](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.constants.default.maxmodelnamecharacters 'DiGi\.Harness\.Constants\.Default\.MaxModelNameCharacters') characters is left out\.
 
 ```csharp
 public static System.Threading.Tasks.Task<System.Collections.Generic.List<DiGi.Harness.WebAPI.Classes.OwnModel>?> OwnModelsAsync(this System.Net.Http.HttpClient? httpClient, System.Uri? userWebAPIUri, string? token, System.Collections.Generic.IEnumerable<DiGi.Harness.Classes.UserProvider>? userProviders, System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
@@ -751,6 +751,33 @@ The token that cancels the request\.
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[System\.Collections\.Generic\.List&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[OwnModel](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.OwnModel 'DiGi\.Harness\.WebAPI\.Classes\.OwnModel')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1 'System\.Collections\.Generic\.List\`1')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
 The connections, or null when the list could not be read\.
+
+<a name='DiGi.Harness.WebAPI.Query.ServiceName(thisSystem.Collections.Generic.IEnumerable_DiGi.Harness.Classes.UserProvider_,string)'></a>
+
+## Query\.ServiceName\(this IEnumerable\<UserProvider\>, string\) Method
+
+Names the service behind an address, so the chat can say where the operator's own model runs: the listed service with the same host\.
+
+```csharp
+public static string? ServiceName(this System.Collections.Generic.IEnumerable<DiGi.Harness.Classes.UserProvider>? userProviders, string? baseUri);
+```
+#### Parameters
+
+<a name='DiGi.Harness.WebAPI.Query.ServiceName(thisSystem.Collections.Generic.IEnumerable_DiGi.Harness.Classes.UserProvider_,string).userProviders'></a>
+
+`userProviders` [System\.Collections\.Generic\.IEnumerable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')[DiGi\.Harness\.Classes\.UserProvider](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.userprovider 'DiGi\.Harness\.Classes\.UserProvider')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.ienumerable-1 'System\.Collections\.Generic\.IEnumerable\`1')
+
+The services a user may connect\.
+
+<a name='DiGi.Harness.WebAPI.Query.ServiceName(thisSystem.Collections.Generic.IEnumerable_DiGi.Harness.Classes.UserProvider_,string).baseUri'></a>
+
+`baseUri` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+The address of the model\.
+
+#### Returns
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')  
+The service as shown to the user, or null when no listed service has that host\.
 
 <a name='DiGi.Harness.WebAPI.Query.Transcript(thisDiGi.Harness.Classes.Conversation,DiGi.Harness.Enums.ThinkingVisibility)'></a>
 

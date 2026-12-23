@@ -58,7 +58,7 @@ namespace DiGi.Harness.WebAPI.Classes
         }
 
         /// <summary>
-        /// Returns whether the chat is available to the signed-in user, the selectable providers (name, display name and model, an own model also its service and whether it is chat only; never a URI or key) and the thinking visibility options.
+        /// Returns whether the chat is available to the signed-in user, the selectable providers (name, display name and model; where known its service, for an own model whether it is chat only and, when it cannot be used, why; never a URI or key) and the thinking visibility options.
         /// </summary>
         /// <param name="cancellationToken">The token that cancels the request.</param>
         /// <returns>200 with the configuration (<c>Enabled: false</c> when the harness is off or the user is not allowed); 401 when nobody is signed in.</returns>
@@ -118,12 +118,13 @@ namespace DiGi.Harness.WebAPI.Classes
         /// </summary>
         /// <param name="jsonObject">The request body: <c>{"Provider": "name"}</c>; an empty name or body selects the default provider.</param>
         /// <param name="cancellationToken">The token that cancels the request.</param>
-        /// <returns>200 with <c>{"Id", "ProviderName", "DisplayName"}</c>; 400 for an unknown provider; 401; 403 when the account may not use the assistant or this model; 410 for an own model that no longer exists; 415 when the request is not JSON; 503 when the harness is disabled, has no usable provider or the user service did not answer.</returns>
+        /// <returns>200 with <c>{"Id", "ProviderName", "DisplayName"}</c>; 400 for an unknown provider; 401; 403 when the account may not use the assistant or this model; 409 for an own model that cannot be used; 410 for one that no longer exists; 415 when the request is not JSON; 503 when the harness is disabled, has no usable provider or the user service did not answer.</returns>
         [HttpPost("sessions", Name = $"{nameof(HarnessChatController)}_{nameof(CreateSessionAsync)}")]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status401Unauthorized)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(StatusCodes.Status409Conflict)]
         [ProducesResponseType(StatusCodes.Status410Gone)]
         [ProducesResponseType(StatusCodes.Status415UnsupportedMediaType)]
         [ProducesResponseType(StatusCodes.Status503ServiceUnavailable)]
@@ -316,7 +317,7 @@ namespace DiGi.Harness.WebAPI.Classes
 
         /// <summary>
         /// Sends a user message and streams one turn of the agent loop as <c>text/event-stream</c>: one compact JSON event per <c>data:</c> line, the serialized type name in <c>_type</c>, ending with <see cref="TurnCompletedEvent"/>.
-        /// <para>The categories of the harness are written through unchanged, so a client can tell the kinds of failure apart without knowing the provider's own answer: a key the provider refuses arrives as <c>ErrorEvent</c> with <c>ErrorCategory</c> <c>KeyRefused</c> (an HTTP 401), a limit or credit used up as <c>LimitReached</c> (402 or 429), anything else upstream as <c>UpstreamFault</c> (500 and above) - and the <c>TurnCompletedEvent</c> that follows carries the same category in its <c>TurnResult</c>, which is the one the client reads at the end of a turn. An unexpected server fault of this host is written as <c>UpstreamFault</c> with both events, since nothing upstream can be named for it.</para>
+        /// <para>The categories of the harness are written through unchanged, so a client can tell the kinds of failure apart without knowing the provider's own answer: a key the provider refuses arrives as <c>ErrorEvent</c> with <c>ErrorCategory</c> <c>KeyRefused</c> (an HTTP 401), a limit or credit used up as <c>LimitReached</c>, a request to wait as <c>TooManyRequests</c> (429), anything else upstream as <c>UpstreamFault</c> (500 and above) - and the <c>TurnCompletedEvent</c> that follows carries the same category in its <c>TurnResult</c>, which is the one the client reads at the end of a turn. An unexpected fault of this host is written as <c>HostFault</c> with both events, so the client does not blame the provider for it.</para>
         /// <para>Thinking is filtered on the server by <c>ThinkingVisibility</c> (<see cref="Query.VisibleHarnessEvent(HarnessEvent?, ThinkingVisibility)"/>), so <c>None</c> sends no thinking at all. Closing the connection cancels the turn. A comment line every few seconds keeps the stream open through proxies while a tool runs.</para>
         /// </summary>
         /// <param name="id">The session id.</param>
@@ -480,8 +481,8 @@ namespace DiGi.Harness.WebAPI.Classes
                 catch (Exception exception)
                 {
                     Serilog.Modify.Log(exception, "Harness: turn failed (SessionId={SessionId}).", chatSession.Id);
-                    await WriteAsync(new ErrorEvent(ErrorCategory.UpstreamFault, "The turn failed on the server.", 0), CancellationToken.None);
-                    await WriteAsync(new TurnCompletedEvent(new TurnResult(StopReason.Undefined, ErrorCategory.UpstreamFault, "The turn failed on the server.", 0, 0, null, 0), 0), CancellationToken.None);
+                    await WriteAsync(new ErrorEvent(ErrorCategory.HostFault, "The turn failed on the server.", 0), CancellationToken.None);
+                    await WriteAsync(new TurnCompletedEvent(new TurnResult(StopReason.Undefined, ErrorCategory.HostFault, "The turn failed on the server.", 0, 0, null, 0), 0), CancellationToken.None);
                 }
                 finally
                 {

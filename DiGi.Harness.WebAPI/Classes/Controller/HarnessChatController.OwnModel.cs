@@ -38,6 +38,7 @@ namespace DiGi.Harness.WebAPI.Classes
                                 ["Name"] = providerConfiguration.Name,
                                 ["DisplayName"] = providerConfiguration.DisplayName ?? providerConfiguration.Name,
                                 ["Model"] = providerConfiguration.Model,
+                                ["Service"] = harnessConfiguration.UserProviders.ServiceName(providerConfiguration.BaseUri),
                             });
                         }
                     }
@@ -53,13 +54,15 @@ namespace DiGi.Harness.WebAPI.Classes
                         ["Name"] = OwnModelName(ownModel.Id),
                         ["DisplayName"] = OwnModelDisplayName(ownModel),
                         ["Model"] = ownModel.Model,
-                        ["Service"] = ownModel.UserProvider.DisplayName ?? ownModel.UserProvider.Name,
+                        ["Service"] = ownModel.Service,
                         ["ChatOnly"] = ownModel.IsChatOnly,
+                        ["NodeId"] = ownModel.NodeId?.ToString("D"),
+                        ["Unusable"] = ownModel.UnusableMessage,
                     });
                 }
 
-                // The account's own choice comes before the operator's default.
-                OwnModel? ownModel_Default = ownModels.Find(x => x.IsDefault) ?? (defaultProviderName is null && ownModels.Count != 0 ? ownModels[0] : null);
+                // The account's own choice comes before the operator's default, also when it cannot be used: the page then says so instead of taking another model.
+                OwnModel? ownModel_Default = ownModels.Find(x => x.IsDefault) ?? (defaultProviderName is null ? ownModels.Find(x => x.UnusableMessage is null) : null);
                 if (ownModel_Default is not null)
                 {
                     defaultProviderName = OwnModelName(ownModel_Default.Id);
@@ -109,10 +112,15 @@ namespace DiGi.Harness.WebAPI.Classes
                 else
                 {
                     ownModel = ownModels.Find(x => x.IsDefault);
-                    if (ownModel is null && (assistantAccess != AssistantAccess.AllModels || harnessConfiguration.ProviderConfiguration() is null) && ownModels.Count != 0)
+                    if (ownModel is null && (assistantAccess != AssistantAccess.AllModels || harnessConfiguration.ProviderConfiguration() is null))
                     {
-                        ownModel = ownModels[0];
+                        ownModel = ownModels.Find(x => x.UnusableMessage is null);
                     }
+                }
+
+                if (ownModel?.UnusableMessage is string unusableMessage)
+                {
+                    return (Refusal(StatusCodes.Status409Conflict, ownModel.NodeId is null ? "ServiceRemoved" : "NotCloud", unusableMessage), null, null);
                 }
 
                 if (ownModel is not null)
@@ -309,7 +317,7 @@ namespace DiGi.Harness.WebAPI.Classes
                 name = name[..(char.IsHighSurrogate(name[length - 1]) ? length - 1 : length)];
             }
 
-            return string.Concat(name, " (", ownModel.UserProvider.DisplayName ?? ownModel.UserProvider.Name, ")");
+            return string.Concat(name, " (", ownModel.Service, ")");
         }
     }
 }

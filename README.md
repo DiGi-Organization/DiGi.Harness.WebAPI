@@ -42,6 +42,9 @@ For OpenAI itself add `"SendMaxCompletionTokens": true`: its newer models refuse
 | Anything else, or unreadable | None |
 
 - A session may use `own:<id>`; the key is opened for one turn and never kept. A removed connection answers 410.
+- `configuration` also lists connections that cannot be used, with the reason in `Unusable`. An unusable default stays the default and is refused (409); another model never takes its place.
+- `Service` names where a model runs. For the operator's models it is the entry of `UserProviders` with the same host; without one the panel shows the model's display name.
+- A service that asks to wait (429) is `TooManyRequests`, a used-up credit `LimitReached`, and a fault of the host itself `HostFault`.
 - A message is counted before the first model call, its tokens after each call. A stopped or broken-off answer counts too, with an estimate where the service had not reported its tokens. The hourly count is kept in memory, the daily counts by the user service.
 - A refusal answers `{ "Reason", "Message" }`, which the chat page shows. No other model ever answers in place of the chosen one.
 

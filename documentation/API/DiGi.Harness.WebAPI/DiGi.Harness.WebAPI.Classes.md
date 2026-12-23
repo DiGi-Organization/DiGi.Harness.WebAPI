@@ -857,7 +857,7 @@ The token that cancels the operation\.
 
 ## HarnessChatController\.ConfigurationAsync\(CancellationToken\) Method
 
-Returns whether the chat is available to the signed\-in user, the selectable providers \(name, display name and model, an own model also its service and whether it is chat only; never a URI or key\) and the thinking visibility options\.
+Returns whether the chat is available to the signed\-in user, the selectable providers \(name, display name and model; where known its service, for an own model whether it is chat only and, when it cannot be used, why; never a URI or key\) and the thinking visibility options\.
 
 ```csharp
 public System.Threading.Tasks.Task<Microsoft.AspNetCore.Mvc.IActionResult> ConfigurationAsync(System.Threading.CancellationToken cancellationToken=default(System.Threading.CancellationToken));
@@ -899,7 +899,7 @@ The token that cancels the request\.
 
 #### Returns
 [System\.Threading\.Tasks\.Task&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')[Microsoft\.AspNetCore\.Mvc\.IActionResult](https://learn.microsoft.com/en-us/dotnet/api/microsoft.aspnetcore.mvc.iactionresult 'Microsoft\.AspNetCore\.Mvc\.IActionResult')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.threading.tasks.task-1 'System\.Threading\.Tasks\.Task\`1')  
-200 with `{"Id", "ProviderName", "DisplayName"}`; 400 for an unknown provider; 401; 403 when the account may not use the assistant or this model; 410 for an own model that no longer exists; 415 when the request is not JSON; 503 when the harness is disabled, has no usable provider or the user service did not answer\.
+200 with `{"Id", "ProviderName", "DisplayName"}`; 400 for an unknown provider; 401; 403 when the account may not use the assistant or this model; 409 for an own model that cannot be used; 410 for one that no longer exists; 415 when the request is not JSON; 503 when the harness is disabled, has no usable provider or the user service did not answer\.
 
 <a name='DiGi.Harness.WebAPI.Classes.HarnessChatController.DeleteSessionAsync(string,System.Threading.CancellationToken)'></a>
 
@@ -969,7 +969,7 @@ The token that cancels the request\.
 
 Sends a user message and streams one turn of the agent loop as `text/event-stream`: one compact JSON event per `data:` line, the serialized type name in `_type`, ending with [DiGi\.Harness\.Classes\.TurnCompletedEvent](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.turncompletedevent 'DiGi\.Harness\.Classes\.TurnCompletedEvent')\.
 
-The categories of the harness are written through unchanged, so a client can tell the kinds of failure apart without knowing the provider's own answer: a key the provider refuses arrives as `ErrorEvent` with `ErrorCategory``KeyRefused` (an HTTP 401), a limit or credit used up as `LimitReached` (402 or 429), anything else upstream as `UpstreamFault` (500 and above) - and the `TurnCompletedEvent` that follows carries the same category in its `TurnResult`, which is the one the client reads at the end of a turn. An unexpected server fault of this host is written as `UpstreamFault` with both events, since nothing upstream can be named for it.
+The categories of the harness are written through unchanged, so a client can tell the kinds of failure apart without knowing the provider's own answer: a key the provider refuses arrives as `ErrorEvent` with `ErrorCategory``KeyRefused` (an HTTP 401), a limit or credit used up as `LimitReached`, a request to wait as `TooManyRequests` (429), anything else upstream as `UpstreamFault` (500 and above) - and the `TurnCompletedEvent` that follows carries the same category in its `TurnResult`, which is the one the client reads at the end of a turn. An unexpected fault of this host is written as `HostFault` with both events, so the client does not blame the provider for it.
 
 Thinking is filtered on the server by `ThinkingVisibility` ([VisibleHarnessEvent\(this HarnessEvent, ThinkingVisibility\)](DiGi.Harness.WebAPI.md#DiGi.Harness.WebAPI.Query.VisibleHarnessEvent(thisDiGi.Harness.Classes.HarnessEvent,DiGi.Harness.Enums.ThinkingVisibility) 'DiGi\.Harness\.WebAPI\.Query\.VisibleHarnessEvent\(this DiGi\.Harness\.Classes\.HarnessEvent, DiGi\.Harness\.Enums\.ThinkingVisibility\)')), so `None` sends no thinking at all. Closing the connection cancels the turn. A comment line every few seconds keeps the stream open through proxies while a tool runs.
 
@@ -1204,7 +1204,7 @@ public string Id { get; }
 
 ## OwnModel Class
 
-One of a user's connections that the chat can offer: a model at a cloud service that is on the list\. It holds no key\.
+One of a user's connections as the chat lists it: a model at a cloud service, or one that cannot be used with the reason\. It holds no key\.
 
 ```csharp
 public class OwnModel : DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject, DiGi.Core.Interfaces.IObject
@@ -1215,52 +1215,64 @@ Inheritance [System\.Object](https://learn.microsoft.com/en-us/dotnet/api/system
 Implements [IHarnessWebAPIObject](DiGi.Harness.WebAPI.Interfaces.md#DiGi.Harness.WebAPI.Interfaces.IHarnessWebAPIObject 'DiGi\.Harness\.WebAPI\.Interfaces\.IHarnessWebAPIObject'), [DiGi\.Core\.Interfaces\.IObject](https://learn.microsoft.com/en-us/dotnet/api/digi.core.interfaces.iobject 'DiGi\.Core\.Interfaces\.IObject')
 ### Constructors
 
-<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,DiGi.Harness.Classes.UserProvider,bool,bool)'></a>
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,string,bool,bool,System.Nullable_System.Guid_,string)'></a>
 
-## OwnModel\(Guid, string, string, UserProvider, bool, bool\) Constructor
+## OwnModel\(Guid, string, string, string, bool, bool, Nullable\<Guid\>, string\) Constructor
 
 Initializes a new instance of the [OwnModel](DiGi.Harness.WebAPI.Classes.md#DiGi.Harness.WebAPI.Classes.OwnModel 'DiGi\.Harness\.WebAPI\.Classes\.OwnModel') class\.
 
 ```csharp
-public OwnModel(System.Guid id, string name, string model, DiGi.Harness.Classes.UserProvider userProvider, bool isDefault, bool isChatOnly);
+public OwnModel(System.Guid id, string name, string model, string service, bool isDefault, bool isChatOnly, System.Nullable<System.Guid> nodeId=null, string? unusableMessage=null);
 ```
 #### Parameters
 
-<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,DiGi.Harness.Classes.UserProvider,bool,bool).id'></a>
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,string,bool,bool,System.Nullable_System.Guid_,string).id'></a>
 
 `id` [System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')
 
 The connection\.
 
-<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,DiGi.Harness.Classes.UserProvider,bool,bool).name'></a>
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,string,bool,bool,System.Nullable_System.Guid_,string).name'></a>
 
 `name` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The name the user gave it\.
 
-<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,DiGi.Harness.Classes.UserProvider,bool,bool).model'></a>
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,string,bool,bool,System.Nullable_System.Guid_,string).model'></a>
 
 `model` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 The model's name at the service\.
 
-<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,DiGi.Harness.Classes.UserProvider,bool,bool).userProvider'></a>
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,string,bool,bool,System.Nullable_System.Guid_,string).service'></a>
 
-`userProvider` [DiGi\.Harness\.Classes\.UserProvider](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.userprovider 'DiGi\.Harness\.Classes\.UserProvider')
+`service` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
-The service\.
+The service, as shown to the user\.
 
-<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,DiGi.Harness.Classes.UserProvider,bool,bool).isDefault'></a>
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,string,bool,bool,System.Nullable_System.Guid_,string).isDefault'></a>
 
 `isDefault` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether it is the account's default model\.
 
-<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,DiGi.Harness.Classes.UserProvider,bool,bool).isChatOnly'></a>
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,string,bool,bool,System.Nullable_System.Guid_,string).isChatOnly'></a>
 
 `isChatOnly` [System\.Boolean](https://learn.microsoft.com/en-us/dotnet/api/system.boolean 'System\.Boolean')
 
 Whether its test showed that it cannot use tools\.
+
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,string,bool,bool,System.Nullable_System.Guid_,string).nodeId'></a>
+
+`nodeId` [System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+The machine of a model on a computer, or null for a cloud service\.
+
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.OwnModel(System.Guid,string,string,string,bool,bool,System.Nullable_System.Guid_,string).unusableMessage'></a>
+
+`unusableMessage` [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+Why the chat cannot use it, or null when it can\.
 ### Properties
 
 <a name='DiGi.Harness.WebAPI.Classes.OwnModel.Id'></a>
@@ -1328,18 +1340,44 @@ public string Name { get; }
 #### Property Value
 [System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
-<a name='DiGi.Harness.WebAPI.Classes.OwnModel.UserProvider'></a>
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.NodeId'></a>
 
-## OwnModel\.UserProvider Property
+## OwnModel\.NodeId Property
 
-Gets the service\.
+Gets the machine of a model on a computer, or null for a cloud service\.
 
 ```csharp
-public DiGi.Harness.Classes.UserProvider UserProvider { get; }
+public System.Nullable<System.Guid> NodeId { get; }
 ```
 
 #### Property Value
-[DiGi\.Harness\.Classes\.UserProvider](https://learn.microsoft.com/en-us/dotnet/api/digi.harness.classes.userprovider 'DiGi\.Harness\.Classes\.UserProvider')
+[System\.Nullable&lt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')[System\.Guid](https://learn.microsoft.com/en-us/dotnet/api/system.guid 'System\.Guid')[&gt;](https://learn.microsoft.com/en-us/dotnet/api/system.nullable-1 'System\.Nullable\`1')
+
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.Service'></a>
+
+## OwnModel\.Service Property
+
+Gets the service, as shown to the user\.
+
+```csharp
+public string Service { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
+
+<a name='DiGi.Harness.WebAPI.Classes.OwnModel.UnusableMessage'></a>
+
+## OwnModel\.UnusableMessage Property
+
+Gets why the chat cannot use it, or null when it can\.
+
+```csharp
+public string? UnusableMessage { get; }
+```
+
+#### Property Value
+[System\.String](https://learn.microsoft.com/en-us/dotnet/api/system.string 'System\.String')
 
 <a name='DiGi.Harness.WebAPI.Classes.RequestLimitStore'></a>
 

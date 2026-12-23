@@ -13,7 +13,7 @@ namespace DiGi.Harness.WebAPI
     public static partial class Query
     {
         /// <summary>
-        /// Reads the connections of a user that the chat can offer: models at a cloud service on the list. A model on a computer, a service no longer offered and a model name with control characters or over <see cref="Harness.Constants.Default.MaxModelNameCharacters"/> characters are left out.
+        /// Reads the connections of a user as the chat lists them. A model on a computer and one of a service no longer offered are listed as unusable with the reason; a model name with control characters or over <see cref="Harness.Constants.Default.MaxModelNameCharacters"/> characters is left out.
         /// </summary>
         /// <param name="httpClient">The client; it must not follow redirects.</param>
         /// <param name="userWebAPIUri">The base address of the user service.</param>
@@ -32,8 +32,8 @@ namespace DiGi.Harness.WebAPI
             List<OwnModel> result = [];
             foreach (JsonObject jsonObject in jsonArray.OfType<JsonObject>())
             {
-                // UserModelKind.Cloud
-                if (!Guid.TryParse((jsonObject["Id"] as JsonValue)?.ToString(), out Guid id) || (jsonObject["Kind"] as JsonValue)?.TryGetValue(out int kind) != true || kind != 1)
+                // UserModelKind: 1 is Cloud, 2 is a model on a computer.
+                if (!Guid.TryParse((jsonObject["Id"] as JsonValue)?.ToString(), out Guid id) || (jsonObject["Kind"] as JsonValue)?.TryGetValue(out int kind) != true || kind is not (1 or 2))
                 {
                     continue;
                 }
@@ -41,7 +41,7 @@ namespace DiGi.Harness.WebAPI
                 string? service = (jsonObject["Provider"] as JsonValue)?.ToString();
                 UserProvider? userProvider = userProviders?.FirstOrDefault(x => string.Equals(x?.Name, service, StringComparison.Ordinal));
                 string? model = (jsonObject["Model"] as JsonValue)?.ToString();
-                if (userProvider is null || string.IsNullOrWhiteSpace(model) || model.Length > Harness.Constants.Default.MaxModelNameCharacters || model.Any(char.IsControl))
+                if (string.IsNullOrWhiteSpace(model) || model.Length > Harness.Constants.Default.MaxModelNameCharacters || model.Any(char.IsControl))
                 {
                     continue;
                 }
@@ -52,7 +52,15 @@ namespace DiGi.Harness.WebAPI
                 // UserModelTestResult.ChatOnly
                 bool isChatOnly = (jsonObject["TestResult"] as JsonValue)?.TryGetValue(out int testResult) == true && testResult == 2;
 
-                result.Add(new OwnModel(id, name, model, userProvider, isDefault, isChatOnly));
+                if (kind == 2)
+                {
+                    // TODO [ComputerModels]: usable once the chat reaches a computer (DiGi-Organization/DiGi.Node#25).
+                    Guid nodeId = Guid.TryParse((jsonObject["NodeId"] as JsonValue)?.ToString(), out Guid nodeId_Temp) ? nodeId_Temp : Guid.Empty;
+                    result.Add(new OwnModel(id, name, model, "your computer", isDefault, isChatOnly, nodeId, "A model on a computer cannot be used here yet."));
+                    continue;
+                }
+
+                result.Add(new OwnModel(id, name, model, userProvider?.DisplayName ?? userProvider?.Name ?? service ?? string.Empty, isDefault, isChatOnly, null, userProvider is null ? "This service is no longer offered." : null));
             }
 
             return result;

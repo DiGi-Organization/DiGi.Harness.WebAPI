@@ -128,7 +128,7 @@ namespace DiGi.Harness.WebAPI.Classes
                 return modelNamesResult.ErrorCategory switch
                 {
                     ErrorCategory.KeyRefused => Refusal(StatusCodes.Status422UnprocessableEntity, "KeyRefused", "The service refused the key."),
-                    ErrorCategory.LimitReached => Refusal(StatusCodes.Status503ServiceUnavailable, "LimitReached", "The service asks to wait, or the account there has no credit left."),
+                    ErrorCategory.LimitReached or ErrorCategory.TooManyRequests => Refusal(StatusCodes.Status503ServiceUnavailable, "LimitReached", "The service asks to wait, or the account there has no credit left."),
                     ErrorCategory.Unavailable or ErrorCategory.InvalidConfiguration => Refusal(StatusCodes.Status503ServiceUnavailable, "Unavailable", "The service did not answer."),
                     _ => Refusal(StatusCodes.Status502BadGateway, "UpstreamFault", "The service answered with an error."),
                 };
